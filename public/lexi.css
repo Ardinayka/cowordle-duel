@@ -709,3 +709,13 @@ body.mixed-clues .right-panel>h2,body.mixed-clues .right-panel .clue{display:non
 .custom-cell:hover:not(.blocked){border-color:var(--link)}
 .custom-cell:active{transform:scale(.92)}
 @media(prefers-reduced-motion:reduce){.custom-cell{transition:none}.custom-cell:active{transform:none}}
+
+/* Custom twists (December 2026). Mixed-up clues use three neutral marks, so nothing hints at a meaning: a solid blue
+   square (no tick), a yellow circle and a purple frame. A false clue is outlined once the game is over. */
+body.mixed-clues #board .tile.exact::after{content:none}
+body.mixed-clues #board .tile.absent{background:transparent;border:4px solid var(--competitive);color:var(--ink);font-weight:800}
+.tile.was-lie{outline:3px dashed var(--danger);outline-offset:2px}
+.custom-switches{margin:0 0 12px}
+.custom-switches [role=switch]{min-height:48px}
+.custom-switches [role=switch]:disabled{opacity:.5}
+#custom-tries button{min-width:48px;min-height:48px;justify-content:center}

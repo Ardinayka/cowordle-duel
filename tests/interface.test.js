@@ -150,7 +150,7 @@ test('Daily result week line: points today, place among friends, two-player scor
 const soloFetch=(h,word)=>{h.ctx.fetch=async(path)=>String(path).startsWith('/api/solo/word')?{ok:true,json:async()=>({word,len:word.length})}:{ok:true,json:async()=>JSON.parse(fs.readFileSync(new URL('../public/'+String(path).replace(/^\//,''),import.meta.url),'utf8'))};};
 const typeWord=async(h,w)=>{for(const c of w)h.run(`key('${c}')`);await h.run('submit()');};
 test('Solo regular: six-row board, guesses scored on the device, result offers Play again, streak kept',async()=>{const h=await harness();soloFetch(h,'crane');
- await h.run("startSolo({kind:'regular',len:5,blocked:[],mixed:false})");assert.equal(h.run('isSolo()'),true);assert.equal(h.run('gridRows()'),6);assert.equal(h.get('match-chip-short').textContent,'SOLO');assert.equal(h.get('board').children.length,6);
+ await h.run("startSolo({kind:'regular'})");assert.equal(h.run('isSolo()'),true);assert.equal(h.run('gridRows()'),6);assert.equal(h.get('match-chip-short').textContent,'SOLO');assert.equal(h.get('board').children.length,6);
  await typeWord(h,'zzzzz');assert.equal(h.run('state.solo.guesses.length'),0,'unknown word rejected');h.run("draft=''");
  await typeWord(h,'slate');assert.deepEqual(h.run('JSON.stringify(state.rows[0].colors)'),JSON.stringify(score('slate','crane')));
  await typeWord(h,'slate');assert.equal(h.run('state.solo.guesses.length'),1,'repeat rejected');h.run("draft=''");
@@ -159,7 +159,7 @@ test('Solo regular: six-row board, guesses scored on the device, result offers P
  soloFetch(h,'slate');await h.run("$('rematch').onclick()");await new Promise(setImmediate);assert.equal(h.run('state.solo.answer'),'slate');assert.equal(h.run('state.solo.guesses.length'),0);
 });
 test('Solo custom: other word lengths, blocked cells hide their clue, mixed-up clues shuffle the marks and silence the keyboard',async()=>{const h=await harness();soloFetch(h,'planet');
- h.run("custom={len:6,blocked:[[0],[1],[],[],[],[]],mixed:true}");await h.run("startSolo({kind:'custom',...custom})");
+ h.run("custom=soloSetup({len:6,blocked:[[0],[1],[],[],[],[]],mixed:true})");await h.run("startSolo({kind:'custom',...custom})");
  assert.equal(h.run('wordLen()'),6);assert.equal(h.get('match-chip-short').textContent,'CUSTOM');
  await typeWord(h,'plane');assert.equal(h.run('state.solo.guesses.length'),0,'five letters is too short');h.run("key('s')");await h.run('submit()');
  const row=JSON.parse(h.run('JSON.stringify(state.rows[0])')),map=JSON.parse(h.run('JSON.stringify(state.solo.map)')),real=score('planes','planet');
@@ -168,11 +168,27 @@ test('Solo custom: other word lengths, blocked cells hide their clue, mixed-up c
  const tiles=h.get('board').children[0].children.filter(t=>/\btile\b/.test(t.className));assert.equal(tiles.length,6);assert.match(tiles[0].className,/blocked/);assert.match(tiles[0].ariaLabel,/clue blocked/);assert.doesNotMatch(tiles[1].ariaLabel,/position|absent/,'mixed-up labels name the mark, not the meaning');
  assert.equal(h.get('keyboard').children.flatMap(r=>r.children).filter(k=>/exact|present|absent/.test(k.className)).length,0,'no keyboard hints');
  for(let i=0;i<200;i++)assert.notDeepEqual(JSON.parse(h.run('JSON.stringify(shuffleClues())')),['exact','present','absent']);
- await typeWord(h,'planet');assert.equal(h.run('state.status'),'finished');assert.match(h.get('result-detail').textContent,/The word was PLANET\. Tick meant /);assert.equal(h.get('change-settings').hidden,false);
+ await typeWord(h,'planet');assert.equal(h.run('state.status'),'finished');assert.match(h.get('result-detail').textContent,/The word was PLANET\. Blue square meant /);assert.equal(h.get('change-settings').hidden,false);
  h.run("custom.len=7;customPreset('diagonal')");assert.deepEqual(JSON.parse(h.run('JSON.stringify(custom.blocked)')),[[0],[1],[2],[3],[4],[5]]);
 });
 test('Custom picker: tapping a cell blocks it, tapping again unblocks it, and the count follows',async()=>{const h=await harness();h.run('openCustom()');
  const cells=()=>h.get('custom-grid').children;assert.equal(cells().length,30,'six rows of five');assert.equal(h.get('custom-count').textContent,'No cells blocked yet');
  cells()[2].onclick();cells()[8].onclick();assert.deepEqual(JSON.parse(h.run('JSON.stringify(custom.blocked)')),[[2],[3],[],[],[],[]]);assert.equal(h.get('custom-count').textContent,'2 of 30 cells blocked');assert.match(cells()[2].className,/blocked/);assert.equal(cells()[2]['aria-pressed'],'true');
  cells()[2].onclick();assert.deepEqual(JSON.parse(h.run('JSON.stringify(custom.blocked[0])')),[]);assert.equal(h.get('custom-count').textContent,'1 of 30 cells blocked');
+});
+test('Custom twists: fewer guesses end the game sooner; hard mode insists on revealed clues; a false clue shows once per row and is revealed at the end',async()=>{const h=await harness();
+ soloFetch(h,'crane');await h.run("startSolo({kind:'custom',len:5,tries:3,hard:true})");assert.equal(h.run('gridRows()'),3);assert.equal(h.get('board').children.length,3);
+ await typeWord(h,'crate');assert.equal(h.run('state.solo.guesses.length'),1);
+ await typeWord(h,'slate');assert.equal(h.run('state.solo.guesses.length'),1,'hard mode rejects a word that drops a green letter');assert.match(h.get('game-error').textContent,/Hard mode: letter 1 must be C/);h.run("draft=''");
+ await typeWord(h,'crave');await typeWord(h,'craze');assert.equal(h.run('state.solo.guesses.length'),3);assert.equal(h.run('state.status'),'finished');assert.equal(h.get('result-title').textContent,'Not this time','three guesses used');
+ assert.equal(h.run("soloHardProblem({guesses:['adore'],answer:'crane',blocked:[[]]},'slick')"),'Hard mode: letter 5 must be E.');assert.equal(h.run("soloHardProblem({guesses:['adore'],answer:'crane',blocked:[[4]]},'slick')"),'Hard mode: your word must use A.','a blocked clue is not required');assert.equal(h.run("soloHardProblem({guesses:['adore'],answer:'crane',blocked:[[]]},'frame')"),'');
+ // one false clue per row
+ soloFetch(h,'crane');await h.run("startSolo({kind:'custom',len:5,lie:true,hard:true,hints:true})");assert.equal(h.run('state.solo.hard'),false,'hard mode is off with false clues');assert.equal(h.run('soloHintsOff(state.solo)'),true);
+ await typeWord(h,'slate');const shown=JSON.parse(h.run('JSON.stringify(state.rows[0].colors)')),real=score('slate','crane');assert.equal(shown.filter((c,i)=>c!==real[i]).length,1,'exactly one clue differs from the truth');
+ assert.equal(h.get('keyboard').children.flatMap(r=>r.children).filter(k=>/exact|present|absent/.test(k.className)).length,0);
+ await typeWord(h,'crane');assert.equal(h.run('state.solo.lies[1]'),null,'the solving row never lies');const after=JSON.parse(h.run('JSON.stringify(state.rows[0])'));assert.deepEqual(after.colors,real,'the truth is shown after the game');assert.equal(typeof after.lied,'number');assert.match(h.get('result-detail').textContent,/false clues are outlined/);
+ for(let i=0;i<100;i++){const lie=JSON.parse(h.run("JSON.stringify(soloLie({lie:true,answer:'crane',blocked:[[0,1]]},'slate',0))"));assert.ok(lie.i>=2,'never on a blocked cell');assert.notEqual(lie.as,real[lie.i]);}
+ // setup rules
+ assert.deepEqual(JSON.parse(h.run("JSON.stringify(soloSetup({len:9,tries:9,blocked:[[0,0,7]],mixed:true,hard:true,hints:true}))")),{len:5,tries:6,blocked:[[0],[],[],[],[],[]],mixed:true,lie:false,hard:false,hints:false});
+ h.run('openCustom()');h.get('custom-tries').children=[];h.run("custom.tries=4;customPreset('diagonal')");assert.equal(h.get('custom-grid').children.length,20);assert.equal(h.get('custom-count').textContent,'4 of 20 cells blocked');
 });
