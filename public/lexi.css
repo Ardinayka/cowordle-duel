@@ -556,6 +556,9 @@ dialog.result[data-outcome=win][open]::before,dialog.result[data-outcome=win][op
 .result-support{display:flex;justify-content:center;margin-top:12px;font-size:.875rem;color:var(--muted)}
 .rating-promo{width:100%;font:800 1.125rem var(--font-display);color:var(--competitive)}
 .result-rating:has(.unrated):not(:has(.rating-xp)){border:0;padding:0;background:transparent}
+/* A result with only a button (Speed run: Friends this week) needs no panel around it. */
+.result-rating:has(>.daily-actions:only-child){border:0;padding:0;background:transparent}
+.result-rating>.daily-actions:only-child{flex:1;margin-top:0}
 .timer.urgent{animation:urgent 1s ease-in-out infinite}
 @keyframes urgent{50%{transform:scale(1.08)}}
 body:not(:has(.tabbar)){padding-bottom:0}

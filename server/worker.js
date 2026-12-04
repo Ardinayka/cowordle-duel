@@ -19,6 +19,7 @@ import {protect,maintain} from './protection.js';
 import {matchmaking} from './matchmaking.js';
 import {settleMatch,matchProgress,leaderboardRoute} from './ranking.js';
 import {dailyRoute} from './daily.js';
+import {speedRoute} from './speed.js';
 import {pushRoute,notifyUser,sendReminders} from './push.js';
 import {isTurns,snapshotTurns,afterTurnsChange,startTurnsGame,listTurns} from './turns.js';
 const dictionaries={en,pt};const allowed={en:new Set(en.allowed),pt:new Set(pt.allowed)};
@@ -61,6 +62,7 @@ if(url.pathname==='/api/leaderboard'){const account=await getSession(request,sto
 const device=request.headers.get('x-lexivanto-device')||'',deviceKey=/^[a-f0-9]{64}$/.test(device)?'g:'+await hash('device:'+device):null;
 if(url.pathname.startsWith('/api/push/')){const account=await getSession(request,storage);return await pushRoute(request,storage,auth,account,url,deviceKey);}
 if(url.pathname==='/api/daily'||url.pathname.startsWith('/api/daily/')){const account=await getSession(request,storage);return await dailyRoute(request,storage,auth,account,url,deviceKey);}
+if(url.pathname.startsWith('/api/speed/')){const account=await getSession(request,storage);return await speedRoute(request,storage,account,url);}
 let body={};if(request.method==='POST'){const raw=await request.text();if(raw.length>2048)return json({error:'too_large'},413);try{body=JSON.parse(raw);}catch{return json({error:'invalid_request'},400);}}
 if(!body||typeof body!=='object'||Array.isArray(body))return json({error:'invalid_request'},400);
   if(url.pathname==='/api/event'){if(request.method!=='POST')return json({error:'method'},405);if(body.event==='visit')await visit(storage,deviceKey||auth);else if(EVENT_METRICS.includes(body.event))await count(storage,body.event);else return json({error:'invalid_request'},400);return json({ok:true});}

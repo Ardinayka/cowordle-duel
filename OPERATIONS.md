@@ -161,7 +161,18 @@ SELECT COUNT(*) AS email_accounts FROM auth_profiles WHERE google_sub LIKE 'emai
 
 ## Solo (December 2026)
 
-No database change. New counters in `daily_stats`: `solo_started`, `solo_finished`, `solo_custom_started`, and from the Speed run and Chain release `solo_speed_started`, `solo_chain_started` (a run counts once as started and once as finished, not once per word). Solo games are scored on the device; the server only hands out the word (`POST /api/solo/word`, body `{len, avoid, count}`; `count` up to 12 returns that many different words in `words`, used by Speed run and Chain), excluding Daily words from yesterday, today and tomorrow.
+No database change. New counters in `daily_stats`: `solo_started`, `solo_finished`, `solo_custom_started`, and from the Speed run and Chain release `solo_speed_started`, `solo_chain_started` (a run counts once as started and once as finished, not once per word), and `speed_ranked_started` for signed-in Speed runs played on the server. Solo games are scored on the device; the server only hands out the word (`POST /api/solo/word`, body `{len, avoid, count}`; `count` up to 12 returns that many different words in `words`, used by Speed run and Chain), excluding Daily words from yesterday, today and tomorrow.
+
+### Server-run Speed run (migration 0020)
+
+Migration `drizzle/0020_speed_runs.sql` is additive: one new table, `speed_runs` (one row per signed-in run: the secret words, the current word's guesses, words solved, the clock and the week), with two indexes. Nothing existing changes, and the release works without it only for guests: a signed-in player's run falls back to the device until the table exists, so apply the migration before publishing. Apply it to `lexivanto-preview` and `lexivanto-production` separately, each with the owner's approval by name. Runs older than 14 days are deleted when anyone starts a run. Deleting an account deletes its runs.
+
+```sql
+-- Signed-in Speed runs this week: players, runs and the best score
+SELECT week, COUNT(DISTINCT player) AS players, COUNT(*) AS runs, MAX(solved) AS best FROM speed_runs WHERE started IS NOT NULL GROUP BY week ORDER BY week DESC LIMIT 4;
+-- Scores a person could not plausibly reach (look before trusting a standings complaint)
+SELECT player, solved, created FROM speed_runs WHERE solved >= 25 ORDER BY solved DESC LIMIT 20;
+```
 
 Word lists for 4, 6 and 7 letters: `public/words-en-N.json` (allowed guesses, loaded only when that length is played) and `server/answers-en-N.js` (secret answers). To rebuild them, unpack the Debian packages `wamerican-small`, `wamerican-large` and `wbritish-large` (2020.12.07) and run `node scripts/solo-words.mjs <american-english-small> <american-english-large> <british-english-large>`. The blocklist and filters are in that script. To remove a single unsuitable answer quickly, delete it from `server/answers-en-N.js` and publish.
 
