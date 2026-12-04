@@ -171,3 +171,8 @@ test('Solo custom: other word lengths, blocked cells hide their clue, mixed-up c
  await typeWord(h,'planet');assert.equal(h.run('state.status'),'finished');assert.match(h.get('result-detail').textContent,/The word was PLANET\. Tick meant /);assert.equal(h.get('change-settings').hidden,false);
  h.run("custom.len=7;customPreset('diagonal')");assert.deepEqual(JSON.parse(h.run('JSON.stringify(custom.blocked)')),[[0],[1],[2],[3],[4],[5]]);
 });
+test('Custom picker: tapping a cell blocks it, tapping again unblocks it, and the count follows',async()=>{const h=await harness();h.run('openCustom()');
+ const cells=()=>h.get('custom-grid').children;assert.equal(cells().length,30,'six rows of five');assert.equal(h.get('custom-count').textContent,'No cells blocked yet');
+ cells()[2].onclick();cells()[8].onclick();assert.deepEqual(JSON.parse(h.run('JSON.stringify(custom.blocked)')),[[2],[3],[],[],[],[]]);assert.equal(h.get('custom-count').textContent,'2 of 30 cells blocked');assert.match(cells()[2].className,/blocked/);assert.equal(cells()[2]['aria-pressed'],'true');
+ cells()[2].onclick();assert.deepEqual(JSON.parse(h.run('JSON.stringify(custom.blocked[0])')),[]);assert.equal(h.get('custom-count').textContent,'1 of 30 cells blocked');
+});
