@@ -610,7 +610,7 @@ a.button{text-decoration:none}
 /* Six-try games (daily word; Co-op with 6): every row from the start, the word typed into the next empty row,
    tiles as large as the space allows (up to 64 px). Co-op rows keep a margin on both sides for the guesser's initials. */
 #play-area.grid #board-scroll{display:grid;align-content:center}
-#play-area.grid #board{--gap:6px;--owner-w:0px;--t:clamp(26px,min(calc((100cqw - 4 * var(--gap) - 2 * var(--owner-w)) / 5),calc((100cqh - (var(--rows) - 1) * var(--gap) - 4px) / var(--rows))),64px)}
+#play-area.grid #board{--gap:6px;--owner-w:0px;--t:clamp(26px,min(calc((100cqw - (var(--cols,5) - 1) * var(--gap) - 2 * var(--owner-w)) / var(--cols,5)),calc((100cqh - (var(--rows) - 1) * var(--gap) - 4px) / var(--rows))),64px)}
 #play-area.grid.owners #board{--owner-w:34px}
 .row-owner-blank{visibility:hidden}
 
@@ -680,3 +680,24 @@ body.guest .profile-tag-section,body.guest #notify-invites-row{display:none}
 #profile-badge{display:flex;margin-top:6px;width:max-content}
 #profile-badge[hidden]{display:none}
 #code-sent{overflow-wrap:anywhere}
+
+/* Solo (December 2026): Regular and Custom. Blocked cells show the letter but no clue; mixed-up clues shuffle the
+   three marks, so the usual legend is hidden. The cell picker keeps 48 px cells and scrolls sideways inside its own
+   box when 6 or 7 letters do not fit a very small phone. */
+.tile.blocked,.tile.blocked.filled{border:2px dashed var(--line-strong);background:repeating-linear-gradient(45deg,var(--raised) 0 6px,var(--surface) 6px 12px);color:var(--ink)}
+.tile.blocked:empty::after{content:"";width:34%;height:34%;background:var(--faint);-webkit-mask:var(--i-x) center/contain no-repeat;mask:var(--i-x) center/contain no-repeat}
+body.daily-mode.solo-note .turn-line{display:flex}
+body.mixed-clues .right-panel>h2,body.mixed-clues .right-panel .clue{display:none}
+.solo-list{margin-bottom:12px}
+#step-solo .mode-visual-grid>button.mode-launch{grid-template-areas:"glyph title" "glyph text";min-height:84px}
+.custom-grid-scroll{overflow-x:auto;overscroll-behavior-x:contain;padding:4px 2px 8px;margin:0 -2px}
+.custom-grid{display:grid;grid-template-columns:repeat(var(--cols,5),48px);gap:3px;width:max-content;margin:0 auto}
+.custom-cell{position:relative;width:48px;height:48px;min-width:48px;min-height:48px;padding:0;border-radius:var(--r-tile);border:2px solid var(--tile-border);background:var(--tile-empty)}
+.custom-cell.blocked{border:2px dashed var(--link);background:repeating-linear-gradient(45deg,var(--raised) 0 6px,var(--surface) 6px 12px)}
+.custom-cell.blocked::after{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;background:var(--ink);-webkit-mask:var(--i-x) center/contain no-repeat;mask:var(--i-x) center/contain no-repeat}
+#custom-lengths button,.custom-presets button{min-width:48px;min-height:48px;justify-content:center}
+.custom-presets{margin:0 0 12px}
+#custom-count{margin:8px 0 12px;text-align:center}
+.custom-mixed{margin:4px 0 12px}
+.custom-mixed [role=switch]{min-height:48px}
+#custom-play{min-height:48px}

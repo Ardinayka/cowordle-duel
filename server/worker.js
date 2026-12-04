@@ -11,6 +11,9 @@ import pt from '../public/words-pt.json' with {type:'json'};
 import assets from './assets.js';
 import onlineAnswers from './answers-en.js';
 import {recentDaily,pickWord} from './room-words.js';
+import solo4 from './answers-en-4.js';
+import solo6 from './answers-en-6.js';
+import solo7 from './answers-en-7.js';
 import {authRoute,getSession} from './auth.js';
 import {protect,maintain} from './protection.js';
 import {matchmaking} from './matchmaking.js';
@@ -61,6 +64,8 @@ if(url.pathname==='/api/daily'||url.pathname.startsWith('/api/daily/')){const ac
 let body={};if(request.method==='POST'){const raw=await request.text();if(raw.length>2048)return json({error:'too_large'},413);try{body=JSON.parse(raw);}catch{return json({error:'invalid_request'},400);}}
 if(!body||typeof body!=='object'||Array.isArray(body))return json({error:'invalid_request'},400);
   if(url.pathname==='/api/event'){if(request.method!=='POST')return json({error:'method'},405);if(body.event==='visit')await visit(storage,deviceKey||auth);else if(EVENT_METRICS.includes(body.event))await count(storage,body.event);else return json({error:'invalid_request'},400);return json({ok:true});}
+// Solo: a secret word of 4–7 letters, never a current Daily word and not one the player just had.
+if(url.pathname==='/api/solo/word'){if(request.method!=='POST')return json({error:'method'},405);const len=[4,5,6,7].includes(body.len)?body.len:5,pool={4:solo4,5:dictionaries.en.answers,6:solo6,7:solo7}[len],avoid=Array.isArray(body.avoid)?body.avoid.filter(w=>typeof w==='string').slice(0,40):[];return json({len,word:pickWord(pool,[...await recentDaily(storage),...avoid])});}
 if(url.pathname==='/api/turns'){if(request.method!=='GET')return json({error:'method'},405);return await listTurns(storage,await getSession(request,storage));}
 if(url.pathname==='/api/turns/start'){if(request.method!=='POST')return json({error:'method'},405);return await startTurnsGame(storage,await getSession(request,storage),body,await (async()=>{const daily=await recentDaily(storage);return lang=>answer(lang,null,daily);})());}
 let verifiedTag=null,verifiedProfile=null;
