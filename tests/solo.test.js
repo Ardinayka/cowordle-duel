@@ -8,6 +8,7 @@ test('scoring works for 4 to 7 letters, including repeated letters',()=>{
 test('solo words: right length, from the answer list, not one just played, never a current Daily word',async()=>{const env=testEnv();
  for(const len of [4,6,7]){const list=answers(len),allowed=new Set(JSON.parse(fs.readFileSync(`public/words-en-${len}.json`,'utf8')).allowed);assert.ok(list.length>1000);assert.ok(list.every(w=>w.length===len&&allowed.has(w)),'every answer is an allowed guess');const r=await word(env,{len});assert.equal(r.len,len);assert.ok(list.includes(r.word));}
  assert.equal((await word(env,{len:9})).len,5,'unknown lengths fall back to five');
+ const batch=await word(env,{len:5,count:10});assert.equal(batch.words.length,10);assert.equal(new Set(batch.words).size,10,'a batch has no repeats');assert.equal(batch.word,batch.words[0]);assert.equal((await word(env,{len:5,count:99})).words.length,12,'at most twelve at a time');
  const six=answers(6),avoid=six.slice(0,40);for(let i=0;i<400;i++)assert.ok(!avoid.includes((await word(env,{len:6,avoid})).word));
  const five=JSON.parse(fs.readFileSync('public/words-en.json','utf8')).answers,today=new Date().toISOString().slice(0,10);
  env.sql.prepare('INSERT INTO daily_puzzles (day,word,created) VALUES (?,?,?)').run(today,five[0],Date.now());

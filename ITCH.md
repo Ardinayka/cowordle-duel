@@ -44,7 +44,7 @@ inside a small launcher (`itch/index.html`), so it never needs a new upload afte
 > - **Co-op:** take turns on one board and solve it together.
 > - **Word Swap:** choose the word your friend has to find.
 > - **Daily word:** one word a day for everyone, six guesses, a streak and a spoiler-free result to share.
-> - **Solo:** play on your own as often as you like. Regular is five letters; Custom lets you pick 4 to 7 letters, block cells and mix up the clues.
+> - **Solo:** play on your own as often as you like. Regular is five letters; Custom lets you pick 4 to 7 letters, block cells and mix up the clues; Speed run is three minutes against the clock; Chain turns every answer into your next first guess.
 >
 > **Play with a friend:** choose Play a friend, create an invitation link and send it. No account needed.
 >

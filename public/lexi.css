@@ -591,8 +591,10 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,
 /* With very large text on a narrow phone, Back keeps one line and the wordmark gives way (the logo stays). */
 .topbar{container-type:inline-size}
 @container (max-width:12em){.topbar:has(#back-button:not([hidden])) .wordmark{display:none}}
-/* rem follows the reader's text size here (em in a container query does not). */
-@container (max-width:12rem){body.playing #back-button .back-word{display:none}}
+/* During play the label beside the logo ("SPEED RUN", "DAILY #12") needs the room, so with large text Back
+   becomes its arrow (it keeps its accessible name). em follows the reader's text size; rem did not here. */
+@container (max-width:14em){body.playing #back-button .back-word{display:none}}
+body.playing #back-button{min-width:48px}
 /* Very large text on a narrow phone (about 200% at 390 px or less): a one-word title such as "Competitive"
    cannot fit beside the icon and arrow, so the card drops those decorations and the title gets the full width.
    em here is the list's own font size, so this follows the reader's text size, not the screen alone. */

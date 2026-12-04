@@ -161,11 +161,11 @@ SELECT COUNT(*) AS email_accounts FROM auth_profiles WHERE google_sub LIKE 'emai
 
 ## Solo (December 2026)
 
-No database change. New counters in `daily_stats`: `solo_started`, `solo_finished`, `solo_custom_started`. Solo games are scored on the device; the server only hands out the word (`POST /api/solo/word`, body `{len, avoid}`), excluding Daily words from yesterday, today and tomorrow.
+No database change. New counters in `daily_stats`: `solo_started`, `solo_finished`, `solo_custom_started`, and from the Speed run and Chain release `solo_speed_started`, `solo_chain_started` (a run counts once as started and once as finished, not once per word). Solo games are scored on the device; the server only hands out the word (`POST /api/solo/word`, body `{len, avoid, count}`; `count` up to 12 returns that many different words in `words`, used by Speed run and Chain), excluding Daily words from yesterday, today and tomorrow.
 
 Word lists for 4, 6 and 7 letters: `public/words-en-N.json` (allowed guesses, loaded only when that length is played) and `server/answers-en-N.js` (secret answers). To rebuild them, unpack the Debian packages `wamerican-small`, `wamerican-large` and `wbritish-large` (2020.12.07) and run `node scripts/solo-words.mjs <american-english-small> <american-english-large> <british-english-large>`. The blocklist and filters are in that script. To remove a single unsuitable answer quickly, delete it from `server/answers-en-N.js` and publish.
 
 ```sql
--- Is Solo being played? Starts, finishes and the share that is Custom
-SELECT day, SUM(CASE WHEN metric='solo_started' THEN value END) AS started, SUM(CASE WHEN metric='solo_finished' THEN value END) AS finished, SUM(CASE WHEN metric='solo_custom_started' THEN value END) AS custom FROM daily_stats WHERE day >= date('now','-14 day') GROUP BY day ORDER BY day DESC;
+-- Is Solo being played? Starts, finishes and the share that is Custom, Speed run or Chain
+SELECT day, SUM(CASE WHEN metric='solo_started' THEN value END) AS started, SUM(CASE WHEN metric='solo_finished' THEN value END) AS finished, SUM(CASE WHEN metric='solo_custom_started' THEN value END) AS custom, SUM(CASE WHEN metric='solo_speed_started' THEN value END) AS speed, SUM(CASE WHEN metric='solo_chain_started' THEN value END) AS chain FROM daily_stats WHERE day >= date('now','-14 day') GROUP BY day ORDER BY day DESC;
 ```
