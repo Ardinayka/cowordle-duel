@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {testEnv} from './d1.js';
-import {dailyRoute,nextProgress,currentStreak,validDay,levelFor,puzzleNumber,leagueDay,weekStandings,weekStart,rankBy} from '../server/daily.js';
+import {dailyRoute,recomputeProgress,nextProgress,currentStreak,validDay,levelFor,puzzleNumber,leagueDay,weekStandings,weekStart,rankBy} from '../server/daily.js';
 import {makeRoom,emote,view} from '../public/game.js';
 
 const day=(offset=0)=>new Date(Date.now()+offset*864e5).toISOString().slice(0,10);
@@ -153,4 +153,34 @@ test('friends week endpoint uses accepted friends only and needs sign-in',async 
  const w=await call(e,{auth:'a',account:{user_id:'u1'},path:'/api/daily/week',query:'?day='+today});
  assert.equal(w.signedIn,true);assert.equal(w.shown,true);assert.deepEqual(w.standings.map(x=>x.name).sort(),['maya','rui']);assert.equal(w.me.todayPoints,6);
  assert.equal((await call(e,{auth:'g',path:'/api/daily/week',query:'?day='+today})).signedIn,false);
+});
+
+test('days played as a guest and signed in make one streak: progress is worked out from the saved results',async t=>{
+ const e=testEnv();t.after(()=>e.sql.close());
+ e.sql.prepare('INSERT INTO auth_profiles VALUES (?,?,?,?)').run('u1','u1','maya',Date.now());
+ const put=(d,player,solved=1,tries=3)=>e.sql.prepare('INSERT INTO daily_results (day,player,guesses,solved,tries,finished,updated) VALUES (?,?,?,?,?,1,?)').run(day(d),player,'[]',solved,tries,Date.now());
+ // Signed in on days -9..-6 (best 4), then the sign-in ran out and days -5..-1 were played as a guest on a phone.
+ for(const d of [-9,-8,-7,-6])put(d,'u1');await recomputeProgress(e.DB,'u1');
+ for(const d of [-5,-4,-3,-2,-1])put(d,'g:phone',d===-3?0:1,d===-3?6:2);await recomputeProgress(e.DB,'g:phone');
+ assert.equal(e.sql.prepare('SELECT streak FROM player_progress WHERE player=?').get('u1').streak,4);
+ // Signing in on the phone moves its days to the account and the streak covers all nine days.
+ const s=await call(e,{device:'g:phone',account:{user_id:'u1'},query:'?day='+day()});
+ assert.equal(s.progress.streak,9);assert.equal(s.progress.best,9);assert.equal(s.progress.played,9);assert.equal(s.progress.won,8);
+ assert.equal(e.sql.prepare('SELECT COUNT(*) AS n FROM player_progress WHERE player=?').get('g:phone').n,0,'the guest record is not left behind');
+ // A second device that played one of the same days: the account keeps its own result for that day and the rest move.
+ put(-1,'g:laptop',1,5);put(0,'g:laptop',1,4);
+ const both=await call(e,{device:'g:laptop',account:{user_id:'u1'},query:'?day='+day()});
+ assert.equal(both.status,'finished');assert.equal(both.progress.streak,10);assert.equal(both.progress.played,10);
+ assert.equal(e.sql.prepare('SELECT tries FROM daily_results WHERE player=? AND day=?').get('u1',day(-1)).tries,2,'the account keeps its own result for a day both played');
+});
+
+test('the result carries the player\'s own week (Monday to today) and the days until the next freeze',async t=>{
+ const e=testEnv();t.after(()=>e.sql.close());const {freezeIn,weekStart}=await import('../server/daily.js');
+ const today=day(),start=weekStart(today),offset=Math.round((Date.parse(today)-Date.parse(start))/864e5);
+ for(let d=-offset-2;d<0;d++)e.sql.prepare('INSERT INTO daily_results (day,player,guesses,solved,tries,finished,updated) VALUES (?,?,?,?,?,1,?)').run(day(d),'g:w',"[]",1,3,Date.now());
+ await call(e,{device:'g:w',query:'?day='+today});const answer=answerOf(e);
+ const r=await call(e,{device:'g:w',path:'/api/daily/guess',body:{day:today,word:answer}});
+ assert.equal(r.week.length,offset+1,'only this week, from Monday');assert.ok(r.week.every(x=>x.day>=start&&x.day<=today));assert.deepEqual(r.week.at(-1),{day:today,solved:true,tries:1});
+ assert.equal(r.progress.streak,offset+3);assert.equal(r.progress.freezeIn,r.progress.freezes>=2?null:7-(offset+3)%7);
+ assert.equal(freezeIn({streak:3,freezes:2,last_day:today},today),null,'none while holding the maximum');assert.equal(freezeIn(null,today),null);
 });

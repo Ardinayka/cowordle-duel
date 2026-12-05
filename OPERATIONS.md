@@ -180,3 +180,13 @@ Word lists for 4, 6 and 7 letters: `public/words-en-N.json` (allowed guesses, lo
 -- Is Solo being played? Starts, finishes and the share that is Custom, Speed run or Chain
 SELECT day, SUM(CASE WHEN metric='solo_started' THEN value END) AS started, SUM(CASE WHEN metric='solo_finished' THEN value END) AS finished, SUM(CASE WHEN metric='solo_custom_started' THEN value END) AS custom, SUM(CASE WHEN metric='solo_speed_started' THEN value END) AS speed, SUM(CASE WHEN metric='solo_chain_started' THEN value END) AS chain FROM daily_stats WHERE day >= date('now','-14 day') GROUP BY day ORDER BY day DESC;
 ```
+
+## Sign-in length and Daily streaks (December 2026)
+
+- A sign-in lasts 90 days (`SESSION_MS` in `server/auth.js`). `GET /api/auth/me`, which the app calls when it opens, moves the expiry to 90 days from now and re-sends the cookie, at most once a day. Before this a sign-in ended after a fixed 7 days, players were silently signed out, and their Dailies went to a guest identity with its own streak.
+- Daily progress (`player_progress`) is now worked out again from the saved `daily_results` whenever a Daily is finished or a guest's results move to an account (`recomputeProgress` in `server/daily.js`). Days played as a guest on another device join the account's streak when the player signs in on that device. Guest days still never count for friends' week points.
+- To check a player's record against their results:
+
+```sql
+SELECT p.streak,p.best,p.played,(SELECT COUNT(*) FROM daily_results r WHERE r.player=p.player AND r.finished=1) AS results FROM player_progress p WHERE p.player=?;
+```

@@ -1,6 +1,9 @@
 import {takeBudget,takeCooldown} from './protection.js';
 const encoder=new TextEncoder();
 const SESSION='__Host-lexivanto_session', CHALLENGE='__Host-lexivanto_challenge';
+// A sign-in lasts 90 days and renews (at most once a day) each time the app opens, so a player who keeps
+// playing is never signed out. Before December 2026 it ended after a fixed 7 days, which quietly broke streaks.
+export const SESSION_MS=90*864e5;
 export const randomToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(32))).map(x=>x.toString(16).padStart(2,'0')).join('');
 export const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(value)))).map(x=>x.toString(16).padStart(2,'0')).join('');
 const cookie=(name,value,seconds)=>`${name}=${value}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${seconds}`;
@@ -45,16 +48,20 @@ async function sendLoginEmail(env,to,code){
 }
 async function startSession(storage,userId,oldToken){
   if(oldToken)await storage.prepare('DELETE FROM auth_sessions WHERE hash=?').bind(await hash(oldToken)).run();
-  const fresh=randomToken(),csrf=randomToken();await storage.prepare('INSERT INTO auth_sessions (hash,user_id,csrf,expires) VALUES (?,?,?,?)').bind(await hash(fresh),userId,csrf,Date.now()+604800000).run();
+  const fresh=randomToken(),csrf=randomToken();await storage.prepare('INSERT INTO auth_sessions (hash,user_id,csrf,expires) VALUES (?,?,?,?)').bind(await hash(fresh),userId,csrf,Date.now()+SESSION_MS).run();
   return {fresh,csrf};
 }
 export async function getSession(request,storage){const token=readCookie(request,SESSION);if(!token)return null;return storage.prepare('SELECT s.hash,s.csrf,s.user_id,COALESCE(f.username,p.display_name) AS display_name FROM auth_sessions s JOIN auth_profiles p ON p.id=s.user_id LEFT JOIN friend_profiles f ON f.user_id=p.id WHERE s.hash=? AND s.expires>?').bind(await hash(token),Date.now()).first();}
 export async function authRoute(request,env,storage){
   const path=new URL(request.url).pathname.slice('/api/auth/'.length),clientId=env.GOOGLE_CLIENT_ID||'';
   let session=null;const sessionToken=readCookie(request,SESSION);
-  if(sessionToken)session=await storage.prepare('SELECT s.hash,s.csrf,s.user_id,COALESCE(f.username,p.display_name) AS display_name FROM auth_sessions s JOIN auth_profiles p ON p.id=s.user_id LEFT JOIN friend_profiles f ON f.user_id=p.id WHERE s.hash=? AND s.expires>?').bind(await hash(sessionToken),Date.now()).first();
+  if(sessionToken)session=await storage.prepare('SELECT s.hash,s.csrf,s.user_id,s.expires,COALESCE(f.username,p.display_name) AS display_name FROM auth_sessions s JOIN auth_profiles p ON p.id=s.user_id LEFT JOIN friend_profiles f ON f.user_id=p.id WHERE s.hash=? AND s.expires>?').bind(await hash(sessionToken),Date.now()).first();
   const identity=()=>({googleEnabled:!!clientId,emailEnabled:emailEnabled(env),clientId,user:session?{name:session.display_name}:null,csrf:session?.csrf||null});
-  if(path==='me'&&request.method==='GET')return json(identity());
+  if(path==='me'&&request.method==='GET'){
+    const now=Date.now();
+    if(session&&session.expires-now<SESSION_MS-864e5){await storage.prepare('UPDATE auth_sessions SET expires=? WHERE hash=?').bind(now+SESSION_MS,session.hash).run();return json(identity(),200,[cookie(SESSION,sessionToken,SESSION_MS/1000)]);}
+    return json(identity());
+  }
   if(request.method!=='POST')return json({error:'method'},405);
   if(request.headers.get('origin')!==new URL(request.url).origin||!request.headers.get('content-type')?.startsWith('application/json'))return json({error:'origin'},403);
   const raw=await request.text();if(raw.length>14000)return json({error:'too_large'},413);let body;try{body=JSON.parse(raw);}catch{return json({error:'invalid_request'},400);}if(!body||typeof body!=='object')return json({error:'invalid_request'},400);
@@ -91,7 +98,7 @@ export async function authRoute(request,env,storage){
     await storage.prepare("INSERT INTO auth_profiles (id,google_sub,display_name,created) VALUES (?,?,'Player',?) ON CONFLICT(google_sub) DO NOTHING").bind(randomToken(),'email:'+key,now).run();
     const profile=await storage.prepare('SELECT p.id,COALESCE(f.username,p.display_name) AS name FROM auth_profiles p LEFT JOIN friend_profiles f ON f.user_id=p.id WHERE google_sub=?').bind('email:'+key).first();
     const {fresh,csrf}=await startSession(storage,profile.id,sessionToken);
-    return json({googleEnabled:!!clientId,emailEnabled:true,clientId,user:{name:profile.name},csrf},200,[cookie(SESSION,fresh,604800)]);
+    return json({googleEnabled:!!clientId,emailEnabled:true,clientId,user:{name:profile.name},csrf},200,[cookie(SESSION,fresh,SESSION_MS/1000)]);
   }
   if(!clientId)return json({error:'google_not_configured'},503);
   if(path==='challenge'){
@@ -111,7 +118,7 @@ export async function authRoute(request,env,storage){
     await storage.prepare('INSERT INTO auth_profiles (id,google_sub,display_name,created) VALUES (?,?,?,?) ON CONFLICT(google_sub) DO UPDATE SET display_name=excluded.display_name').bind(randomToken(),claims.sub,claims.name,Date.now()).run();
     const profile=await storage.prepare('SELECT p.id,COALESCE(f.username,p.display_name) AS name FROM auth_profiles p LEFT JOIN friend_profiles f ON f.user_id=p.id WHERE google_sub=?').bind(claims.sub).first();
     const {fresh,csrf}=await startSession(storage,profile.id,sessionToken);
-    return json({googleEnabled:true,emailEnabled:emailEnabled(env),clientId,user:{name:profile.name},csrf},200,[cookie(SESSION,fresh,604800),cookie(CHALLENGE,'',0)]);
+    return json({googleEnabled:true,emailEnabled:emailEnabled(env),clientId,user:{name:profile.name},csrf},200,[cookie(SESSION,fresh,SESSION_MS/1000),cookie(CHALLENGE,'',0)]);
   }
   return json({error:'not_found'},404);
 }

@@ -559,6 +559,41 @@ dialog.result[data-outcome=win][open]::before,dialog.result[data-outcome=win][op
 /* A result with only a button (Speed run: Friends this week) needs no panel around it. */
 .result-rating:has(>.daily-actions:only-child){border:0;padding:0;background:transparent}
 .result-rating>.daily-actions:only-child{flex:1;margin-top:0}
+/* Result screens fit a phone (December 2026): a smaller medal on short screens, Home and Review board side by side
+   while they fit (em-based, so large text stacks them), and the Daily result's week strip. */
+.result-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5em),1fr));gap:8px;margin-top:8px}
+dialog.result .result-pair button{margin-top:0}
+@media(max-height:900px){
+ dialog.result::before{width:64px;height:64px;margin:0 auto 8px}
+ dialog.result::after{top:40px;width:32px;height:32px;margin-left:-16px}
+ #result-title{font-size:1.75rem;margin:0}
+ #result-detail{margin:4px 0 8px}
+}
+.daily-result{display:grid;gap:8px;width:100%;text-align:left}
+.week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}
+.week-strip li{position:relative;display:grid;justify-items:center;gap:4px}
+.week-day{font-size:.75rem;font-weight:700;color:var(--muted)}
+.week-tile{display:grid;place-items:center;width:100%;max-width:44px;aspect-ratio:1;border-radius:10px;border:1.5px solid var(--line);font:800 1.125rem var(--font-display);font-variant-numeric:tabular-nums;color:var(--ink)}
+.week-strip .won .week-tile{background:var(--exact);border-color:var(--exact);color:var(--on-exact)}
+.week-strip .lost .week-tile{background:var(--sunken);color:var(--muted)}
+.week-strip .missed .week-tile{border-style:dashed}
+.week-strip .future .week-tile{opacity:.45}
+.week-strip .is-today .week-tile{outline:3px solid var(--link);outline-offset:2px}
+.week-strip .is-today .week-day{color:var(--ink)}
+@media(max-height:760px){dialog.result::before,dialog.result::after{display:none}dialog.result{padding-top:16px}.result-support{margin-top:4px}}
+/* On phones the result sheet may use the screen down to 32px from the top; it is modal, so the board behind is not needed. */
+@media(max-width:599px){dialog.result:modal{max-height:calc(100dvh - 32px - var(--safe-t))}}
+.daily-result .week-list.compact{margin:0}
+.daily-result .week-list.compact li{min-height:44px;padding-block:6px}
+.daily-result .rating-note{margin:0;text-align:center}
+.daily-result h3{margin:4px 0 0}
+/* The guess graph stays, with slimmer rows so the result fits a phone. */
+.daily-result .dist{gap:3px;margin:0}
+.daily-result .dist-row{font-size:.8125rem}
+.daily-result .dist-bar{padding:0 8px;line-height:1.5}
+.daily-result .daily-actions{grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr));margin-top:4px}
+.daily-result .daily-actions button{margin-top:0}
+
 .timer.urgent{animation:urgent 1s ease-in-out infinite}
 @keyframes urgent{50%{transform:scale(1.08)}}
 body:not(:has(.tabbar)){padding-bottom:0}

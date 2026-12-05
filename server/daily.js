@@ -42,10 +42,23 @@ async function wordFor(storage,day){
  await storage.prepare('INSERT OR IGNORE INTO daily_puzzles (day,word,created) VALUES (?,?,?)').bind(day,choices[n%choices.length],Date.now()).run();
  return (await storage.prepare('SELECT word FROM daily_puzzles WHERE day=?').bind(day).first()).word;
 }
-// A guest's results and streak move to their account the first time they play signed in.
+// Progress (streak, best, freezes, played, solved, spread) is worked out again from the saved results, so days
+// moved from a guest to an account count toward one streak instead of one of them being dropped.
+export async function recomputeProgress(storage,player,now=Date.now()){
+ const rows=(await storage.prepare('SELECT day,solved,tries FROM daily_results WHERE player=? AND finished=1 ORDER BY day').bind(player).all()).results||[];
+ let p=null;for(const r of rows)p=nextProgress(p,r.day,!!r.solved,r.tries);
+ if(!p)return null;
+ await storage.prepare('INSERT INTO player_progress (player,streak,best,freezes,last_day,played,won,dist,updated) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(player) DO UPDATE SET streak=excluded.streak,best=excluded.best,freezes=excluded.freezes,last_day=excluded.last_day,played=excluded.played,won=excluded.won,dist=excluded.dist,updated=excluded.updated').bind(player,p.streak,p.best,p.freezes,p.last_day,p.played,p.won,p.dist,now).run();
+ return p;
+}
+// A guest's results move to the account (or, for an old per-tab key, to the device key) whenever they play there.
+// Days the account already has stay as they are.
 async function adoptGuest(storage,guest,userId){
- await storage.prepare('UPDATE daily_results SET player=? WHERE player=? AND day NOT IN (SELECT day FROM daily_results WHERE player=?)').bind(userId,guest,userId).run();
- await storage.prepare('UPDATE player_progress SET player=? WHERE player=? AND NOT EXISTS (SELECT 1 FROM player_progress WHERE player=?)').bind(userId,guest,userId).run();
+ const moved=(await storage.prepare('UPDATE daily_results SET player=? WHERE player=? AND day NOT IN (SELECT day FROM daily_results WHERE player=?)').bind(userId,guest,userId).run()).meta?.changes||0;
+ const left=await storage.prepare('SELECT 1 FROM player_progress WHERE player=?').bind(guest).first();
+ if(!moved&&!left)return;
+ if(left)await storage.prepare('DELETE FROM player_progress WHERE player=?').bind(guest).run();
+ await recomputeProgress(storage,userId);
 }
 async function distribution(storage,day){
  const rows=(await storage.prepare('SELECT solved,tries,COUNT(*) AS n FROM daily_results WHERE day=? AND finished=1 GROUP BY solved,tries').bind(day).all()).results||[];
@@ -55,13 +68,19 @@ async function friendResults(storage,userId,day){
  const rows=(await storage.prepare("SELECT COALESCE(f.username,p.display_name,'Friend') AS name,f.avatar,f.colour,r.solved,r.tries FROM friendships s JOIN daily_results r ON r.player=CASE WHEN s.a=? THEN s.b ELSE s.a END AND r.day=? AND r.finished=1 LEFT JOIN friend_profiles f ON f.user_id=r.player LEFT JOIN auth_profiles p ON p.id=r.player WHERE s.status='accepted' AND (s.a=? OR s.b=?) ORDER BY r.solved DESC,r.tries ASC LIMIT 50").bind(userId,day,userId,userId).all()).results||[];
  return rows;
 }
+// The player's own results this week (Monday to today), for the week strip on the result screen.
+async function ownWeek(storage,player,day){
+ return ((await storage.prepare('SELECT day,solved,tries FROM daily_results WHERE player=? AND day>=? AND day<=? AND finished=1 ORDER BY day').bind(player,weekStart(day),day).all()).results||[]).map(r=>({day:r.day,solved:!!r.solved,tries:r.tries}));
+}
+// Days of play until the next streak freeze is earned, or null when the player holds the maximum or has no streak.
+export function freezeIn(p,day){const streak=currentStreak(p,day);if(!streak||p.freezes>=FREEZE_MAX)return null;return FREEZE_EVERY-streak%FREEZE_EVERY;}
 async function snapshot(storage,player,userId,day){
  const row=await storage.prepare('SELECT guesses,solved,tries,finished FROM daily_results WHERE day=? AND player=?').bind(day,player).first();
  const progress=await storage.prepare('SELECT streak,best,freezes,last_day,played,won,dist FROM player_progress WHERE player=?').bind(player).first();
  const words=row?JSON.parse(row.guesses):[],finished=!!row?.finished,answer=await wordFor(storage,day);
  return {day,number:puzzleNumber(day),max:MAX_GUESSES,guesses:words.map(w=>({word:w,colors:score(w,answer)})),status:finished?'finished':'playing',solved:!!row?.solved,tries:row?.tries||words.length,
-  ...(finished?{answer,today:await distribution(storage,day),friends:userId?await friendResults(storage,userId,day):null}:{}),
-  progress:{streak:currentStreak(progress,day),best:progress?.best||0,freezes:progress?.freezes||0,played:progress?.played||0,won:progress?.won||0,dist:JSON.parse(progress?.dist||'[0,0,0,0,0,0,0]'),signedIn:!!userId}};
+  ...(finished?{answer,today:await distribution(storage,day),friends:userId?await friendResults(storage,userId,day):null,week:await ownWeek(storage,player,day)}:{}),
+  progress:{streak:currentStreak(progress,day),freezeIn:freezeIn(progress,day),best:progress?.best||0,freezes:progress?.freezes||0,played:progress?.played||0,won:progress?.won||0,dist:JSON.parse(progress?.dist||'[0,0,0,0,0,0,0]'),signedIn:!!userId}};
 }
 
 // Friends' Daily week. Points: solved in 1–6 guesses = 6–1, unsolved or missed = 0. A week is Monday–Sunday by
@@ -148,10 +167,8 @@ export async function dailyRoute(request,storage,auth,account,url,deviceKey=null
    await markDevice(storage,userId,deviceKey,day);
    if(!row)await storage.prepare('DELETE FROM daily_devices WHERE rowid IN (SELECT rowid FROM daily_devices WHERE day<? LIMIT 50)').bind(new Date(now-3*864e5).toISOString().slice(0,10)).run();
    if(finished){
-    const prev=await storage.prepare('SELECT streak,best,freezes,last_day,played,won,dist FROM player_progress WHERE player=?').bind(player).first(),next=nextProgress(prev,day,solved,words.length);
-    const writes=[storage.prepare('INSERT INTO player_progress (player,streak,best,freezes,last_day,played,won,dist,updated) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(player) DO UPDATE SET streak=excluded.streak,best=excluded.best,freezes=excluded.freezes,last_day=excluded.last_day,played=excluded.played,won=excluded.won,dist=excluded.dist,updated=excluded.updated').bind(player,next.streak,next.best,next.freezes,next.last_day,next.played,next.won,next.dist,now)];
-    if(userId)writes.push(storage.prepare('INSERT INTO player_ratings (user_id,rating,rated_games,wins,draws,losses,xp,updated) VALUES (?,1000,0,0,0,0,?,?) ON CONFLICT(user_id) DO UPDATE SET xp=player_ratings.xp+excluded.xp').bind(userId,solved?10:5,now));
-    await storage.batch(writes);
+    await recomputeProgress(storage,player,now);
+    if(userId)await storage.prepare('INSERT INTO player_ratings (user_id,rating,rated_games,wins,draws,losses,xp,updated) VALUES (?,1000,0,0,0,0,?,?) ON CONFLICT(user_id) DO UPDATE SET xp=player_ratings.xp+excluded.xp').bind(userId,solved?10:5,now).run();
    }
    return json(await snapshot(storage,player,userId,day));
   }

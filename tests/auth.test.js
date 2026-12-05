@@ -39,3 +39,12 @@ test('email sign-in: a 6-digit code signs in, works once, expires after 5 wrong 
  for(let i=0;i<5;i++)await call(e,'email/verify',{email:'rui@example.com',code:bad});
  assert.equal((await call(e,'email/verify',{email:'rui@example.com',code})).status,401,'locked after five wrong tries');
  e.sql.close();});
+test('a sign-in lasts 90 days and renews, at most once a day, when the app opens',async()=>{const e=env();const {hash,SESSION_MS}=await import('../server/auth.js');assert.equal(SESSION_MS,90*864e5);
+ e.sql.prepare('INSERT INTO auth_profiles VALUES (?,?,?,?)').run('u','sub','Tester',Date.now());const token='c'.repeat(64),h=await hash(token),cookie='__Host-lexivanto_session='+token;
+ e.sql.prepare('INSERT INTO auth_sessions VALUES (?,?,?,?)').run(h,'u','csrf',Date.now()+3*864e5);
+ const r=await call(e,'me',undefined,cookie);assert.equal((await r.json()).user.name,'Tester');
+ const set=r.headers.get('set-cookie')||'';assert.match(set,new RegExp('Max-Age='+SESSION_MS/1000));assert.match(set,new RegExp(token));
+ const renewed=e.sql.prepare('SELECT expires FROM auth_sessions WHERE hash=?').get(h).expires;assert.ok(renewed>Date.now()+89*864e5,'renewed to 90 days');
+ const again=await call(e,'me',undefined,cookie);assert.equal(again.headers.get('set-cookie'),null,'not renewed twice in a day');
+ e.sql.prepare('UPDATE auth_sessions SET expires=? WHERE hash=?').run(Date.now()-1,h);assert.equal((await (await call(e,'me',undefined,cookie)).json()).user,null,'an expired sign-in stays expired');
+ e.sql.close();});
