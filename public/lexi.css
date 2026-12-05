@@ -570,7 +570,8 @@ dialog.result .result-pair button{margin-top:0}
  #result-detail{margin:4px 0 8px}
 }
 .daily-result{display:grid;gap:8px;width:100%;text-align:left}
-.week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}
+/* Columns are sized in em, so with large text the week wraps onto a second line instead of squeezing the tiles. */
+.week-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(1.6em,1fr));gap:8px 6px;margin:0;padding:0;list-style:none}
 .week-strip li{position:relative;display:grid;justify-items:center;gap:4px}
 .week-day{font-size:.75rem;font-weight:700;color:var(--muted)}
 .week-tile{display:grid;place-items:center;width:100%;max-width:44px;aspect-ratio:1;border-radius:10px;border:1.5px solid var(--line);font:800 1.125rem var(--font-display);font-variant-numeric:tabular-nums;color:var(--ink)}
