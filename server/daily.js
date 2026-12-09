@@ -100,7 +100,7 @@ async function snapshot(storage,player,userId,day){
  const words=row?JSON.parse(row.guesses):[],finished=!!row?.finished,answer=await wordFor(storage,day),st=await streakFor(storage,player,day);
  return {day,number:puzzleNumber(day),max:MAX_GUESSES,guesses:words.map(w=>({word:w,colors:score(w,answer)})),status:finished?'finished':'playing',solved:!!row?.solved,tries:row?.tries||words.length,
   ...(finished?{answer,today:await distribution(storage,day),friends:userId?await friendResults(storage,userId,day):null,week:await ownWeek(storage,player,day)}:{}),
-  progress:{streak:st.streak,freezeIn:st.freezeIn,best:st.best,freezes:st.freezes,played:progress?.played||0,won:progress?.won||0,dist:JSON.parse(progress?.dist||'[0,0,0,0,0,0,0]'),signedIn:!!userId}};
+  progress:{streak:st.streak,days:st.days,playedToday:st.playedToday,freezeIn:st.freezeIn,best:st.best,freezes:st.freezes,played:progress?.played||0,won:progress?.won||0,dist:JSON.parse(progress?.dist||'[0,0,0,0,0,0,0]'),signedIn:!!userId}};
 }
 
 // Friends' Daily week. Points: solved in 1–6 guesses = 6–1, unsolved or missed = 0. A week is Monday–Sunday by
