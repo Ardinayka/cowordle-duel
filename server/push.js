@@ -3,7 +3,7 @@
 // (POST /api/push/pending with its own subscription endpoint). That avoids payload encryption
 // and keeps names out of third-party push services.
 // The VAPID key pair is generated on first use and stored in D1, so each environment has its own.
-import {currentStreak} from './daily.js';
+import {streakFor} from './daily.js';
 const json=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff','x-robots-tag':'noindex, nofollow'}});
 const b64u=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const text=s=>new TextEncoder().encode(s);
@@ -54,11 +54,10 @@ export async function sendReminders(storage,{now=Date.now(),fetcher=fetch,limit=
  for(const sub of subs){
   if(sent>=limit)break;
   const local=localParts(sub.time_zone||'UTC',now);if(!local||local.hour!==REMINDER_HOUR||sub.reminded_day===local.day)continue;
-  const progress=await storage.prepare('SELECT streak,freezes,last_day FROM player_progress WHERE player=?').bind(sub.player).first();
-  const streak=currentStreak(progress,local.day);
+  // Any finished game today keeps the streak (December 2026), so a player who already played gets no reminder.
+  const {streak,playedToday}=await streakFor(storage,sub.player,local.day);
   await storage.prepare('UPDATE push_subscriptions SET reminded_day=? WHERE endpoint=?').bind(local.day,sub.endpoint).run();
-  if(!streak||progress.last_day===local.day)continue;
-  const played=await storage.prepare('SELECT 1 FROM daily_results WHERE day=? AND player=? AND finished=1').bind(local.day,sub.player).first();if(played)continue;
+  if(!streak||playedToday)continue;
   if(await sendPush(storage,sub,{kind:'reminder',title:'Keep your '+streak+'-day streak',body:'Today’s word is waiting. It takes a minute.',url:'/?daily=1',ttl:4*3600},{fetcher,now})==='sent')sent++;
  }
  return sent;

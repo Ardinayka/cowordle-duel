@@ -174,13 +174,66 @@ test('days played as a guest and signed in make one streak: progress is worked o
  assert.equal(e.sql.prepare('SELECT tries FROM daily_results WHERE player=? AND day=?').get('u1',day(-1)).tries,2,'the account keeps its own result for a day both played');
 });
 
-test('the result carries the player\'s own week (Monday to today) and the days until the next freeze',async t=>{
- const e=testEnv();t.after(()=>e.sql.close());const {freezeIn,weekStart}=await import('../server/daily.js');
- const today=day(),start=weekStart(today),offset=Math.round((Date.parse(today)-Date.parse(start))/864e5);
- for(let d=-offset-2;d<0;d++)e.sql.prepare('INSERT INTO daily_results (day,player,guesses,solved,tries,finished,updated) VALUES (?,?,?,?,?,1,?)').run(day(d),'g:w',"[]",1,3,Date.now());
+test('the result carries the player\'s last 7 days (today and the 6 before) and the days until the next freeze',async t=>{
+ const e=testEnv();t.after(()=>e.sql.close());const {freezeIn}=await import('../server/daily.js');
+ const today=day();
+ for(let d=-8;d<0;d++)e.sql.prepare('INSERT INTO daily_results (day,player,guesses,solved,tries,finished,updated) VALUES (?,?,?,?,?,1,?)').run(day(d),'g:w',"[]",1,3,Date.now());
  await call(e,{device:'g:w',query:'?day='+today});const answer=answerOf(e);
  const r=await call(e,{device:'g:w',path:'/api/daily/guess',body:{day:today,word:answer}});
- assert.equal(r.week.length,offset+1,'only this week, from Monday');assert.ok(r.week.every(x=>x.day>=start&&x.day<=today));assert.deepEqual(r.week.at(-1),{day:today,solved:true,tries:1});
- assert.equal(r.progress.streak,offset+3);assert.equal(r.progress.freezeIn,r.progress.freezes>=2?null:7-(offset+3)%7);
+ assert.equal(r.week.length,7,'the last 7 days, whatever the weekday');assert.ok(r.week.every(x=>x.day>=day(-6)&&x.day<=today));assert.deepEqual(r.week.at(-1),{day:today,solved:true,tries:1});
+ assert.equal(r.progress.streak,9);assert.equal(r.progress.freezes,1);assert.equal(r.progress.freezeIn,5);
  assert.equal(freezeIn({streak:3,freezes:2,last_day:today},today),null,'none while holding the maximum');assert.equal(freezeIn(null,today),null);
+});
+
+test('any finished game keeps the streak: other games and Dailies make one streak, with no limit',async t=>{
+ const e=testEnv();t.after(()=>e.sql.close());
+ const played=(d,device='g:p')=>call(e,{device,path:'/api/daily/played',body:{day:day(d)}});
+ // A Daily three days ago, then other games (Duel, Solo) on the next days are reported by the app with the local date.
+ e.sql.prepare('INSERT INTO daily_results (day,player,guesses,solved,tries,finished,updated) VALUES (?,?,?,?,?,1,?)').run(day(-3),'g:p','[]',1,4,Date.now());
+ for(const d of [-2,-1])e.sql.prepare('INSERT INTO play_days (player,day,created) VALUES (?,?,1)').run('g:p',day(d));
+ const r=await played(0);assert.equal(r.http,200);assert.equal(r.streak,4);assert.equal(r.playedToday,true);assert.equal(r.dailyDone,false);
+ assert.deepEqual(r.days.map(x=>x.state),['missed','missed','missed','played','played','played','played']);assert.equal(r.days.at(-1).day,day());
+ assert.equal((await played(0)).streak,4,'a second game the same day changes nothing');
+ assert.equal(e.sql.prepare('SELECT COUNT(*) AS n FROM play_days WHERE player=?').get('g:p').n,3);
+ // The Daily's own stats (played, solved) still only count Dailies.
+ const stats=await call(e,{device:'g:p',path:'/api/daily/stats',query:'?day='+day()});assert.equal(stats.daily.streak,4);
+ // Reading the streak screen does not count as playing.
+ const fresh=await call(e,{device:'g:new',path:'/api/daily/streak',query:'?day='+day()});assert.equal(fresh.streak,0);assert.equal(fresh.playedToday,false);assert.equal(fresh.days.at(-1).state,'today');
+ assert.equal(e.sql.prepare('SELECT COUNT(*) AS n FROM play_days WHERE player=?').get('g:new').n,0);
+ // Bad requests: a date far from today, wrong method, no body.
+ assert.equal((await played(-5)).error,'invalid_day');
+ assert.equal((await call(e,{device:'g:p',path:'/api/daily/played',query:'?day='+day()})).http,405);
+ // 400 days in a row: no cap.
+ for(let d=-400;d<-3;d++)e.sql.prepare('INSERT OR IGNORE INTO play_days (player,day,created) VALUES (?,?,1)').run('g:long',day(d));
+ for(const d of [-3,-2,-1])e.sql.prepare('INSERT OR IGNORE INTO play_days (player,day,created) VALUES (?,?,1)').run('g:long',day(d));
+ assert.equal((await played(0,'g:long')).streak,401);
+});
+
+test('a missed day covered by a freeze shows as covered, and guest play days move to the account on sign-in',async t=>{
+ const e=testEnv();t.after(()=>e.sql.close());
+ e.sql.prepare('INSERT INTO auth_profiles VALUES (?,?,?,?)').run('u1','u1','maya',Date.now());
+ // Seven days in a row earn a freeze; day -2 is missed and covered by it.
+ for(let d=-9;d<=-3;d++)e.sql.prepare('INSERT INTO play_days (player,day,created) VALUES (?,?,1)').run('g:phone',day(d));
+ e.sql.prepare('INSERT INTO play_days (player,day,created) VALUES (?,?,1)').run('g:phone',day(-1));
+ const guest=await call(e,{device:'g:phone',path:'/api/daily/streak',query:'?day='+day()});
+ assert.equal(guest.streak,8);assert.deepEqual(guest.days.map(x=>x.state),['played','played','played','played','frozen','played','today']);
+ // The account played today on another device; signing in on the phone joins both into one streak.
+ e.sql.prepare('INSERT INTO play_days (player,day,created) VALUES (?,?,1)').run('u1',day(0));
+ e.sql.prepare('INSERT INTO play_days (player,day,created) VALUES (?,?,1)').run('u1',day(-1));
+ const joined=await call(e,{device:'g:phone',account:{user_id:'u1'},path:'/api/daily/streak',query:'?day='+day()});
+ assert.equal(joined.streak,9);assert.equal(joined.signedIn,true);
+ assert.equal(e.sql.prepare('SELECT COUNT(*) AS n FROM play_days WHERE player=?').get('g:phone').n,0,'nothing is left on the guest');
+ assert.equal(e.sql.prepare('SELECT COUNT(*) AS n FROM play_days WHERE player=?').get('u1').n,9,'the shared day is kept once');
+});
+
+test('migration 0021 backfills play days from saved online matches and Speed runs, skipping cancelled ones',async t=>{
+ const e=testEnv();t.after(()=>e.sql.close());const fs=await import('node:fs');
+ const m=(id,a,b,reason,at)=>e.sql.prepare('INSERT INTO match_results (id,room_code,match,mode,player_a,player_b,winner,reason,created) VALUES (?,?,?,?,?,?,?,?,?)').run(id,'R',1,'duel',a,b,null,reason,Date.parse(at));
+ m('1','u1','u2','solved','2026-12-07T10:00:00Z');m('2','u1',null,'cancelled','2026-12-08T10:00:00Z');m('3',null,'u2','no_contest','2026-12-08T11:00:00Z');
+ m('4','u1','u2','timeout','2026-12-08T23:30:00Z');// 00:30 on 9 Dec in Brussels
+ e.sql.prepare('INSERT INTO speed_runs (id,player,week,words,started,finished,last_guess,created,updated) VALUES (?,?,?,?,?,?,?,?,?)').run('s1','u3','2026-12-07','[]',1,1,Date.parse('2026-12-05T12:00:00Z'),1,1);
+ const backfill=fs.readFileSync('drizzle/0021_play_days.sql','utf8').split('--> statement-breakpoint').filter(x=>x.includes('INSERT'));
+ for(const sql of backfill)e.sql.exec(sql);
+ const rows=e.sql.prepare('SELECT player,day FROM play_days ORDER BY player,day').all().map(r=>r.player+' '+r.day);
+ assert.deepEqual(rows,['u1 2026-12-07','u1 2026-12-09','u2 2026-12-07','u2 2026-12-09','u3 2026-12-05']);
 });

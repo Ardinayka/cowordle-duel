@@ -23,17 +23,36 @@ export function validDay(day,now=Date.now()){
 // XP levels: level 2 at 100 XP, each further level needs 50 XP more than the last.
 export function levelFor(xp=0){let level=1,start=0,need=100;while(xp>=start+need){start+=need;level++;need+=50;}return {level,into:xp-start,need};}
 // Streak counts days played in a row. Every 7th day in a row earns a freeze (hold at most 2);
-// freezes cover missed days automatically when the next daily is finished.
+// freezes cover missed days automatically when the next game is finished. `frozen` keeps the last days a freeze covered.
+export function nextStreak(prev,day){
+ const p=prev||{streak:0,best:0,freezes:0,last_day:null,frozen:[]};
+ if(p.last_day&&dayIndex(day)<=dayIndex(p.last_day))return p;/* an earlier or same day (time-zone travel) never changes the streak */
+ let {streak,freezes}=p,frozen=p.frozen||[];const missed=p.last_day?dayIndex(day)-dayIndex(p.last_day)-1:0;
+ if(!p.last_day||missed>freezes){streak=1;frozen=[];}else{freezes-=missed;streak+=1;for(let i=1;i<=missed;i++)frozen=[...frozen,addDays(p.last_day,i)].slice(-7);}
+ if(streak%FREEZE_EVERY===0)freezes=Math.min(FREEZE_MAX,freezes+1);
+ return {streak,best:Math.max(p.best,streak),freezes,last_day:day,frozen};
+}
+// Daily statistics (played, solved, spread) with the Daily-only streak kept in player_progress.
 export function nextProgress(p,day,solved,tries){
  const prev=p||{streak:0,best:0,freezes:0,last_day:null,played:0,won:0,dist:'[0,0,0,0,0,0,0]'};
  const dist=JSON.parse(prev.dist||'[0,0,0,0,0,0,0]');dist[solved?tries-1:6]++;
- let {streak,freezes}=prev;
- if(prev.last_day&&dayIndex(day)<=dayIndex(prev.last_day)){/* an earlier or same day (time-zone travel) never changes the streak */}
- else{const missed=prev.last_day?dayIndex(day)-dayIndex(prev.last_day)-1:0;if(!prev.last_day||missed>freezes)streak=1;else{freezes-=missed;streak+=1;}if(streak%FREEZE_EVERY===0)freezes=Math.min(FREEZE_MAX,freezes+1);}
- return {streak,best:Math.max(prev.best,streak),freezes,last_day:prev.last_day&&dayIndex(day)<=dayIndex(prev.last_day)?prev.last_day:day,played:prev.played+1,won:prev.won+(solved?1:0),dist:JSON.stringify(dist)};
+ const s=nextStreak(prev,day);
+ return {streak:s.streak,best:s.best,freezes:s.freezes,last_day:s.last_day,played:prev.played+1,won:prev.won+(solved?1:0),dist:JSON.stringify(dist)};
 }
 // The streak shown today: zero once the gap is longer than the freezes can cover.
 export function currentStreak(p,today){if(!p?.last_day)return 0;const missed=dayIndex(today)-dayIndex(p.last_day)-1;return missed<=p.freezes?p.streak:0;}
+// Streak (December 2026): a day with any finished game counts, not only the Daily. Days come from play_days (every
+// kind of game, reported with the player's local date) and from finished Dailies, and the streak is worked out on
+// each read, so backfilled and moved days count at once. `days` is the last 7 days for the streak screen.
+export async function streakFor(storage,player,today){
+ const rows=(await storage.prepare('SELECT day FROM play_days WHERE player=? AND day<=? UNION SELECT day FROM daily_results WHERE player=? AND finished=1 AND day<=? ORDER BY day').bind(player,today,player,today).all()).results||[];
+ let s=null;for(const r of rows)s=nextStreak(s,r.day);
+ const played=new Set(rows.map(r=>r.day)),streak=currentStreak(s,today),covered=new Set(streak?s.frozen:[]);
+ // Days missed since the last game that a freeze will cover while the streak is still alive.
+ if(streak)for(let d=addDays(s.last_day,1);d<today;d=addDays(d,1))covered.add(d);
+ return {streak,best:s?.best||0,freezes:s?.freezes||0,freezeIn:freezeIn(s,today),playedToday:played.has(today),
+  days:Array.from({length:7},(_,i)=>{const day=addDays(today,i-6);return {day,state:played.has(day)?'played':covered.has(day)?'frozen':day===today?'today':'missed'};})};
+}
 
 async function wordFor(storage,day){
  let row=await storage.prepare('SELECT word FROM daily_puzzles WHERE day=?').bind(day).first();if(row)return row.word;
@@ -54,6 +73,7 @@ export async function recomputeProgress(storage,player,now=Date.now()){
 // A guest's results move to the account (or, for an old per-tab key, to the device key) whenever they play there.
 // Days the account already has stay as they are.
 async function adoptGuest(storage,guest,userId){
+ if(await storage.prepare('SELECT 1 FROM play_days WHERE player=? LIMIT 1').bind(guest).first())await storage.batch([storage.prepare('UPDATE OR IGNORE play_days SET player=? WHERE player=?').bind(userId,guest),storage.prepare('DELETE FROM play_days WHERE player=?').bind(guest)]);
  const moved=(await storage.prepare('UPDATE daily_results SET player=? WHERE player=? AND day NOT IN (SELECT day FROM daily_results WHERE player=?)').bind(userId,guest,userId).run()).meta?.changes||0;
  const left=await storage.prepare('SELECT 1 FROM player_progress WHERE player=?').bind(guest).first();
  if(!moved&&!left)return;
@@ -68,19 +88,19 @@ async function friendResults(storage,userId,day){
  const rows=(await storage.prepare("SELECT COALESCE(f.username,p.display_name,'Friend') AS name,f.avatar,f.colour,r.solved,r.tries FROM friendships s JOIN daily_results r ON r.player=CASE WHEN s.a=? THEN s.b ELSE s.a END AND r.day=? AND r.finished=1 LEFT JOIN friend_profiles f ON f.user_id=r.player LEFT JOIN auth_profiles p ON p.id=r.player WHERE s.status='accepted' AND (s.a=? OR s.b=?) ORDER BY r.solved DESC,r.tries ASC LIMIT 50").bind(userId,day,userId,userId).all()).results||[];
  return rows;
 }
-// The player's own results this week (Monday to today), for the week strip on the result screen.
+// The player's own results for the last 7 days (today and the 6 before), for the row of days on the result screen.
 async function ownWeek(storage,player,day){
- return ((await storage.prepare('SELECT day,solved,tries FROM daily_results WHERE player=? AND day>=? AND day<=? AND finished=1 ORDER BY day').bind(player,weekStart(day),day).all()).results||[]).map(r=>({day:r.day,solved:!!r.solved,tries:r.tries}));
+ return ((await storage.prepare('SELECT day,solved,tries FROM daily_results WHERE player=? AND day>=? AND day<=? AND finished=1 ORDER BY day').bind(player,addDays(day,-6),day).all()).results||[]).map(r=>({day:r.day,solved:!!r.solved,tries:r.tries}));
 }
 // Days of play until the next streak freeze is earned, or null when the player holds the maximum or has no streak.
 export function freezeIn(p,day){const streak=currentStreak(p,day);if(!streak||p.freezes>=FREEZE_MAX)return null;return FREEZE_EVERY-streak%FREEZE_EVERY;}
 async function snapshot(storage,player,userId,day){
  const row=await storage.prepare('SELECT guesses,solved,tries,finished FROM daily_results WHERE day=? AND player=?').bind(day,player).first();
  const progress=await storage.prepare('SELECT streak,best,freezes,last_day,played,won,dist FROM player_progress WHERE player=?').bind(player).first();
- const words=row?JSON.parse(row.guesses):[],finished=!!row?.finished,answer=await wordFor(storage,day);
+ const words=row?JSON.parse(row.guesses):[],finished=!!row?.finished,answer=await wordFor(storage,day),st=await streakFor(storage,player,day);
  return {day,number:puzzleNumber(day),max:MAX_GUESSES,guesses:words.map(w=>({word:w,colors:score(w,answer)})),status:finished?'finished':'playing',solved:!!row?.solved,tries:row?.tries||words.length,
   ...(finished?{answer,today:await distribution(storage,day),friends:userId?await friendResults(storage,userId,day):null,week:await ownWeek(storage,player,day)}:{}),
-  progress:{streak:currentStreak(progress,day),freezeIn:freezeIn(progress,day),best:progress?.best||0,freezes:progress?.freezes||0,played:progress?.played||0,won:progress?.won||0,dist:JSON.parse(progress?.dist||'[0,0,0,0,0,0,0]'),signedIn:!!userId}};
+  progress:{streak:st.streak,freezeIn:st.freezeIn,best:st.best,freezes:st.freezes,played:progress?.played||0,won:progress?.won||0,dist:JSON.parse(progress?.dist||'[0,0,0,0,0,0,0]'),signedIn:!!userId}};
 }
 
 // Friends' Daily week. Points: solved in 1–6 guesses = 6–1, unsolved or missed = 0. A week is Monday–Sunday by
@@ -133,7 +153,17 @@ export async function dailyRoute(request,storage,auth,account,url,deviceKey=null
   const progress=await storage.prepare('SELECT streak,best,freezes,last_day,played,won,dist FROM player_progress WHERE player=?').bind(player).first();
   const rating=userId?await storage.prepare('SELECT rating,rated_games,wins,draws,losses,xp,tier,peak_rating FROM player_ratings WHERE user_id=?').bind(userId).first():null;
   const history=userId?((await storage.prepare('SELECT rating_after,created FROM rating_events WHERE user_id=? AND delta!=0 ORDER BY created DESC LIMIT 30').bind(userId).all()).results||[]).reverse():[];
-  return json({daily:{streak:currentStreak(progress,day),best:progress?.best||0,freezes:progress?.freezes||0,played:progress?.played||0,won:progress?.won||0,dist:JSON.parse(progress?.dist||'[0,0,0,0,0,0,0]')},level:userId?levelFor(rating?.xp||0):null,xp:rating?.xp||0,rating:rating||null,history,signedIn:!!userId});
+  const st=await streakFor(storage,player,day);
+  return json({daily:{streak:st.streak,best:st.best,freezes:st.freezes,played:progress?.played||0,won:progress?.won||0,dist:JSON.parse(progress?.dist||'[0,0,0,0,0,0,0]')},level:userId?levelFor(rating?.xp||0):null,xp:rating?.xp||0,rating:rating||null,history,signedIn:!!userId});
+ }
+ // Streak screen: GET reads it; POST records that the player finished a game (any kind) on their local day.
+ if(url.pathname==='/api/daily/streak'||url.pathname==='/api/daily/played'){
+  const post=url.pathname==='/api/daily/played';if(request.method!==(post?'POST':'GET'))return json({error:'method'},405);
+  let day=url.searchParams.get('day');if(post){try{day=JSON.parse(await request.text())?.day;}catch{return json({error:'invalid_request'},400);}}
+  if(!validDay(day,now))return json({error:'invalid_day'},400);
+  if(post)await storage.prepare('INSERT OR IGNORE INTO play_days (player,day,created) VALUES (?,?,?)').bind(player,day,now).run();
+  const done=await storage.prepare('SELECT 1 FROM daily_results WHERE day=? AND player=? AND finished=1').bind(day,player).first();
+  return json({...await streakFor(storage,player,day),dailyDone:!!done,signedIn:!!userId});
  }
  if(url.pathname==='/api/daily/week'){
   if(request.method!=='GET')return json({error:'method'},405);

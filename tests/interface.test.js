@@ -77,8 +77,8 @@ test('home heading says what the game is for guests and greets a signed-in playe
  const h=await harness();
  h.run('signedAccount=null;renderHomeHeading()');assert.equal(h.get('modes-heading').textContent,'Word games for two');
  h.run("signedAccount={name:'maya'};renderHomeHeading()");assert.equal(h.get('modes-heading').textContent,'Hi, maya');
- h.run('renderStreakChip(4,false)');assert.equal(h.get('streak-chip').hidden,false);assert.equal(h.get('streak-count').textContent,'4');assert.match(h.get('streak-chip')['aria-label'],/^4-day streak\. Play today’s word\.$/);
- h.run('renderStreakChip(4,true)');assert.match(h.get('streak-chip')['aria-label'],/Today’s word is done/);
+ h.run('renderStreakChip(4,false)');assert.equal(h.get('streak-chip').hidden,false);assert.equal(h.get('streak-count').textContent,'4');assert.match(h.get('streak-chip')['aria-label'],/^4-day streak\. Open your streak\.$/);
+ h.run('renderStreakChip(4,true)');assert.match(h.get('streak-chip')['aria-label'],/^4-day streak/);
  h.run('renderStreakChip(0,false)');assert.equal(h.get('streak-chip').hidden,true,'no streak, no chip');
 });
 // Normal search with nobody around: Milo (a labelled bot) fills the wait, the search keeps running, a real player wins.

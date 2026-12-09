@@ -39,11 +39,14 @@ test('subscribe, wake and fetch: the message is stored on the server and handed 
 test('the streak reminder goes at 19:00 local time, once a day, only to players with a streak who have not played',async t=>{
  const e=testEnv();t.after(()=>e.sql.close());
  const sub=(endpoint,player,tz)=>e.sql.prepare('INSERT INTO push_subscriptions (endpoint,player,reminders,time_zone,created,updated) VALUES (?,?,1,?,1,1)').run(endpoint,player,tz);
- const progress=(player,streak,last)=>e.sql.prepare('INSERT INTO player_progress (player,streak,best,freezes,last_day,updated) VALUES (?,?,?,0,?,1)').run(player,streak,streak,last);
+ // A streak of n days ending on `last`, from any kind of game (play_days).
+ const progress=(player,streak,last)=>{for(let i=0;i<streak;i++)e.sql.prepare('INSERT INTO play_days (player,day,created) VALUES (?,?,1)').run(player,new Date(Date.parse(last+'T00:00:00Z')-i*864e5).toISOString().slice(0,10));};
  sub(FCM+'1','g:lisbon','Europe/Lisbon');progress('g:lisbon',3,'2026-11-15');
  sub(FCM+'2','g:tokyo','Asia/Tokyo');progress('g:tokyo',5,'2026-11-15');
  sub(FCM+'3','g:played','Europe/Lisbon');progress('g:played',4,'2026-11-16');
  sub(FCM+'4','g:nostreak','Europe/Lisbon');progress('g:nostreak',2,'2026-11-10');
+ // Played a Duel today (no Daily): the streak is kept, so no reminder.
+ sub(FCM+'5','g:duel','Europe/Lisbon');progress('g:duel',3,'2026-11-16');
  const sent=[];const fetcher=async url=>{sent.push(url);return new Response(null,{status:201});};
  const at=Date.parse('2026-11-16T19:07:00Z');// 19:07 in Lisbon (UTC+0 in November), 04:07 in Tokyo
  assert.equal(await sendReminders(e.DB,{now:at,fetcher}),1);assert.deepEqual(sent,[FCM+'1']);

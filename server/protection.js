@@ -51,6 +51,7 @@ export async function cleanupExpired(storage,now=Date.now()) {
   await storage.prepare('DELETE FROM push_subscriptions WHERE endpoint IN (SELECT endpoint FROM push_subscriptions WHERE updated<? LIMIT 500)').bind(now-180*864e5).run();
   // Guest daily-word records (keyed by a one-way hash of the device code) are removed after a year without play.
   await storage.prepare("DELETE FROM daily_results WHERE rowid IN (SELECT rowid FROM daily_results WHERE player LIKE 'g:%' AND updated<? LIMIT 500)").bind(now-365*864e5).run();
+  await storage.prepare("DELETE FROM play_days WHERE rowid IN (SELECT rowid FROM play_days WHERE player LIKE 'g:%' AND created<? LIMIT 500)").bind(now-365*864e5).run();
   await storage.prepare("DELETE FROM player_progress WHERE player IN (SELECT player FROM player_progress WHERE player LIKE 'g:%' AND updated<? LIMIT 500)").bind(now-365*864e5).run();
   for(const [table,id,column,before] of targets)await storage.prepare(`DELETE FROM ${table} WHERE ${id} IN (SELECT ${id} FROM ${table} WHERE ${column} < ? LIMIT 500)`).bind(before).run();
 }

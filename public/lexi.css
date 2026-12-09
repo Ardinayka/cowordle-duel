@@ -13,6 +13,7 @@
   --exact:#075a75;--on-exact:#fff;--present:#f2ae30;--on-present:#1a1000;--slot:#e1e9f3;--absent:#e1e9f3;--on-absent:#35486a;
   --tile-empty:#fff;--tile-border:#5e7391;--draft-border:#0a1830;--key:#d5dfec;--on-key:#0a1830;
   --competitive:#5b36c9;--competitive-soft:#ece5ff;--normal:#075a75;--normal-soft:#d9f4fd;--friend:#0b6b4b;--friend-soft:#daf5ea;--bot:#44546e;--bot-soft:#e1e9f3;
+  --flame-1:#c2410c;--flame-2:#f97316;--flame-3:#fbbf24;
   --blocked:#c2186b;--on-blocked:#fff;--danger:#b3261e;--danger-soft:#fbe3e1;--success:#0b6b4b;--success-soft:#daf5ea;--warning:#8a5a00;--warning-soft:#fcefd3;--on-solid:#fff;
   --shadow-1:0 2px 6px rgb(10 24 48 / .08);--shadow-2:0 8px 24px rgb(10 24 48 / .12);--shadow-3:0 16px 40px rgb(10 24 48 / .2);
   /* legacy names still referenced by inline styles in app.js */
@@ -770,3 +771,28 @@ body.mixed-clues #board .tile.absent{background:transparent;border:4px solid var
 .custom-switches [role=switch]{min-height:48px}
 .custom-switches [role=switch]:disabled{opacity:.5}
 #custom-tries button{min-width:48px;min-height:48px;justify-content:center}
+
+/* Streak screen (December 2026): a flame, the streak and the last 7 days. It opens once a day after the first finished
+   game of any kind, and from the streak in the top bar. No explaining text. */
+:root{--i-snow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2'/%3E%3C/svg%3E")}
+.streak-dialog{width:min(92vw,400px);padding:8px 20px 20px;text-align:center}
+.streak-top{display:flex;justify-content:flex-end;margin:0 -12px}
+.streak-flame{width:min(42vw,160px);margin:-8px auto 8px}
+.streak-flame svg{display:block;width:100%;height:auto}
+.streak-dialog[open] .streak-flame{animation:flame-in .5s cubic-bezier(.34,1.56,.64,1) both}
+.streak-flame .flicker{transform-box:fill-box;transform-origin:50% 100%;animation:flicker 2.4s ease-in-out infinite}
+@keyframes flame-in{from{transform:scale(.3);opacity:0}}
+@keyframes flicker{50%{transform:scale(.97,1.04)}}
+#streak-title{margin:0 0 16px;font:800 clamp(1.75rem,9vw,2.25rem)/1.15 var(--font-display);font-variant-numeric:tabular-nums}
+.streak-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(1.6em,1fr));gap:8px 6px;margin:0 0 20px;padding:0;list-style:none}
+.streak-days li{display:grid;justify-items:center;gap:4px}
+.streak-days .day-name{font-size:.8125rem;font-weight:700;color:var(--muted)}
+.streak-days .tick{position:relative;display:block;width:100%;max-width:40px;aspect-ratio:1;border-radius:10px;border:1.5px dashed var(--line-strong)}
+.streak-days :is(.played,.frozen) .tick::after{content:"";position:absolute;inset:22%;background:currentColor;-webkit-mask:var(--tick-icon) center/contain no-repeat;mask:var(--tick-icon) center/contain no-repeat}
+.streak-days .played .tick{border:1.5px solid var(--success);background:var(--success);color:var(--on-solid);--tick-icon:var(--i-check)}
+.streak-days .frozen .tick{border:1.5px solid var(--link);color:var(--link);--tick-icon:var(--i-snow)}
+.streak-days .today .tick{border-style:solid}
+.streak-days .is-today .tick{outline:3px solid var(--link);outline-offset:2px}
+.streak-days .is-today .day-name{color:var(--ink)}
+@media(max-height:640px){.streak-flame{width:88px;margin-top:-16px}#streak-title{margin-bottom:12px}.streak-days{margin-bottom:12px}}
+@media(prefers-reduced-motion:reduce){.streak-dialog[open] .streak-flame,.streak-flame .flicker{animation:none}}
