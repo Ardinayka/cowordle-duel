@@ -586,6 +586,9 @@ dialog.result .result-pair button{margin-top:0}
 .week-strip .is-today .week-tile{outline:3px solid var(--link);outline-offset:2px}
 .week-strip .is-today .week-day{color:var(--ink)}
 @media(max-height:760px){dialog.result::before,dialog.result::after{display:none}dialog.result{padding-top:16px}.result-support{margin-top:4px}}
+/* The Daily result has no medal at any size: the week row and the guess graph carry the result. */
+dialog.result:has(.daily-result)::before,dialog.result:has(.daily-result)::after{display:none}
+dialog.result:has(.daily-result){padding-top:16px}
 /* On phones the result sheet may use the screen down to 32px from the top; it is modal, so the board behind is not needed. */
 @media(max-width:599px){dialog.result:modal{max-height:calc(100dvh - 32px - var(--safe-t))}}
 .daily-result .week-list.compact{margin:0}
