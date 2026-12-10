@@ -89,11 +89,10 @@ details>:last-child{margin-bottom:16px}
 [role=switch][aria-checked=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 
 /* ---------- Top bar ---------- */
-/* Direction C: the wordmark sits on the mint table (no bar, no blur). The old bevelled logo is not shown; it stays
-   only as the favicon until the owner's new logo arrives. */
+/* Direction C: the fox head and the wordmark sit on the mint table (no bar, no blur). The fox head is the small
+   form of the logo (December 2026); the full fox-with-L-tile drawing is the app icon. See scripts/brand-assets.cjs. */
 .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;min-height:calc(var(--top-h) + var(--safe-t));padding:var(--safe-t) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));background:var(--bg)}
-.brand{display:flex;align-items:center;gap:8px;min-width:48px;min-height:48px;padding:4px 8px 4px 4px;border:0;border-radius:var(--r-control);background:transparent;box-shadow:none;color:var(--ink)}
-.brand .game-logo{display:none}
+.brand{display:flex;align-items:center;gap:6px;min-width:48px;min-height:48px;padding:4px 8px 4px 4px;border:0;border-radius:var(--r-control);background:transparent;box-shadow:none;color:var(--ink)}
 /* The wordmark is a logotype, so it keeps its size when text is enlarged; the top bar always has room for it. */
 .wordmark{font:400 24px/1 var(--font-display);letter-spacing:-.01em;white-space:nowrap;display:inline-block;transform:rotate(-2deg)}
 /* The streak: a pile of letter tiles with the count on top, then "days". */
@@ -104,7 +103,7 @@ details>:last-child{margin-bottom:16px}
 body.playing .streak-chip{display:none}
 .brand:hover:not(:disabled){background:transparent}
 .brand:active:not(:disabled){box-shadow:none}
-.game-logo{width:40px;height:40px;display:block}
+.game-logo{width:36px;height:36px;display:block;flex:none}
 .top-actions{display:flex;align-items:center;gap:10px;margin-left:auto}
 #back-button,#menu-button{min-height:44px}
 
@@ -770,6 +769,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,
 /* With very large text on a narrow phone, Back keeps one line and the wordmark gives way (the logo stays). */
 .topbar{container-type:inline-size}
 @container (max-width:12em){.topbar:has(#back-button:not([hidden])) .wordmark{display:none}}
+/* The same when the streak counter needs the room: fox head (36) + wordmark + counter must fit, or the wordmark goes. */
+@container (max-width:calc(258px + 2.1em)){.topbar:has(#streak-chip:not([hidden])) .wordmark{display:none}}
 /* During play the label beside the logo ("SPEED RUN", "DAILY #12") needs the room, so with large text Back
    becomes its arrow (it keeps its accessible name). em follows the reader's text size; rem did not here. */
 @container (max-width:14em){body.playing #back-button .back-word{display:none}}
