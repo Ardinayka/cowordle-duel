@@ -1015,3 +1015,19 @@ body.playing #match-chip{transform:rotate(-1deg);min-height:48px;padding:0 16px;
 body.playing #match-chip[data-kind]::before{width:12px;height:12px}
 /* Short landscape screens hide the status row, so the error covers the guess counter above the board instead. */
 @media(max-height:450px){body.playing #game-error{top:2px;bottom:auto;align-items:center;min-height:1.6em;background:var(--bg)}}
+/* Duel board (December 2026, option A): one paper card holds the revealed rounds and the word you type.
+   Rounds are pairs of rows with a small avatar at the left and a dashed line under each round. Earlier rounds
+   scroll inside the card (never the page); the typing row is the card's last row. Other modes: display:contents. */
+.board-card{display:contents}
+#play-area.carded .board-card{container-type:inline-size;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;background:var(--surface);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);margin:0 6px 8px 0;overflow:hidden}
+#play-area.carded #board-scroll{flex:1 1 auto;min-height:0;border-radius:0;padding:8px 0 0;-webkit-mask:linear-gradient(transparent,#000 18px);mask:linear-gradient(transparent,#000 18px)}
+#play-area.carded #board{--owner-w:0px;--t:min(var(--tile),42px,calc((100cqw - 4 * var(--gap) - 76px) / 5));background:none;border:0;box-shadow:none;border-radius:0;padding:0 0 6px 34px}
+#play-area.carded .guess-row.round-end{margin-bottom:10px}
+#play-area.carded .guess-row.round-end::after{content:"";position:absolute;left:-36px;right:-4px;bottom:-9px;border-bottom:2px dashed var(--absent)}
+#play-area.carded .guess-row:last-child.round-end::after{display:none}
+#play-area.carded .row-owner.row-avatar{width:26px;height:26px;border-radius:7px;border:2px solid var(--ink);top:calc(50% - 13px);right:calc(100% + 8px);background-color:var(--avatar-colour,var(--normal));background-image:var(--avatar-image,none);background-size:cover;background-position:center;color:var(--on-exact);font:800 11px/1 var(--font-display)}
+#play-area.carded .row-owner.row-avatar.character-picture{color:transparent}
+#play-area.carded .turn-line{flex:none;min-height:0;margin:0;padding:6px 12px 0;border-top:3px solid var(--ink);background:var(--raised)}
+#play-area.carded #draft-row{flex:none;--t:min(var(--tile),42px,calc((100cqw - 4 * var(--gap) - 76px) / 5));padding:6px 0 10px 34px;background:var(--raised);container-type:normal}
+#play-area.carded #draft-row.is-locked .tile{background:var(--slot);border-style:dashed}
+.player.locked>div::after{content:"Locked";display:block;width:max-content;margin-top:2px;padding:2px 7px;border-radius:99px;background:var(--ink);color:var(--surface);font:800 .625rem/1.2 var(--font-ui);letter-spacing:.06em;text-transform:uppercase}
