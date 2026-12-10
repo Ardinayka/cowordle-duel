@@ -1,200 +1,114 @@
 ---
 name: Lexivanto
-description: A live, fair two-player word game for the phone (2027 redesign).
+description: A friendly, fair word game for the phone (direction C, December 2026).
 colors:
-  night-bg: "#07101f"
-  night-surface: "#0f1e36"
-  night-raised: "#172b4a"
-  night-sunken: "#050b16"
-  night-ink: "#f4f8ff"
-  night-muted: "#c2d3ea"
-  night-faint: "#93aacb"
-  night-line: "#2b4668"
-  night-line-strong: "#6485b0"
-  night-focus: "#51d4ff"
-  night-key: "#22395c"
-  day-bg: "#eef3f9"
-  day-surface: "#ffffff"
-  day-sunken: "#e1e9f3"
-  day-ink: "#0a1830"
-  day-muted: "#35486a"
-  day-faint: "#52678a"
-  day-line: "#c3d0e2"
-  day-line-strong: "#5e7391"
-  day-focus: "#075a75"
-  day-key: "#d5dfec"
-  exact-night: "#3ccbfa"
-  on-exact-night: "#021019"
-  exact-day: "#075a75"
-  on-exact-day: "#ffffff"
-  present-night: "#f7b84a"
-  present-day: "#f2ae30"
-  on-present: "#1a1000"
-  competitive-night: "#b9a0ff"
-  competitive-day: "#5b36c9"
-  normal-night: "#51d4ff"
-  normal-day: "#075a75"
-  friend-night: "#5fe3b3"
-  friend-day: "#0b6b4b"
-  bot-night: "#9db8dd"
-  bot-day: "#44546e"
-  danger-night: "#ff8a80"
-  danger-day: "#b3261e"
-  warning-night: "#f7b84a"
-  warning-day: "#8a5a00"
+  mint-bg: "#52d9a2"
+  mint-deep: "#43cc94"
+  cream: "#fff6e3"
+  paper: "#fffdf7"
+  well: "#ede1c6"
+  ink: "#1b1436"
+  muted: "#3f3858"
+  tomato: "#ff5436"
+  pink: "#ff9fc0"
+  violet: "#a78bff"
+  exact: "#2440d8"
+  on-exact: "#ffffff"
+  present: "#ffc51c"
+  on-present: "#1b1436"
+  absent: "#d8cfbd"
+  absent-stripe: "#cbc1ac"
+  on-absent: "#332c4f"
+  key-absent: "#3a3358"
+  on-key-absent: "#d6d1e8"
+  blocked: "#c2186b"
+  danger: "#9b1c14"
+  success: "#075438"
 typography:
   display:
-    fontFamily: "Lexend, Inter, system-ui, sans-serif"
-    fontSize: "1.75rem"
-    fontWeight: 800
-    lineHeight: 1.2
-    letterSpacing: "-0.01em"
-  headline:
-    fontFamily: "Lexend, Inter, system-ui, sans-serif"
-    fontSize: "1.375rem"
-    fontWeight: 800
-    lineHeight: 1.2
-  title:
-    fontFamily: "Lexend, Inter, system-ui, sans-serif"
-    fontSize: "1.0625rem"
-    fontWeight: 600
-    lineHeight: 1.2
+    fontFamily: "Dela Gothic One, system-ui, sans-serif"
+    fontWeight: 400
   body:
-    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
-  label:
-    fontFamily: "Inter, system-ui, sans-serif"
-    fontSize: "0.75rem"
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "0.04em"
   tile:
-    fontFamily: "Lexend, Inter, system-ui, sans-serif"
+    fontFamily: "Atkinson Hyperlegible Next, system-ui, sans-serif"
     fontWeight: 800
     lineHeight: 1
 rounded:
-  tile: "8px"
-  control: "12px"
+  tile: "5px"
+  control: "10px"
   panel: "16px"
-  sheet: "24px"
-  pill: "999px"
-spacing:
-  xs: "8px"
-  sm: "12px"
-  md: "16px"
-  lg: "20px"
-  xl: "24px"
-components:
-  button-primary:
-    backgroundColor: "{colors.night-ink}"
-    textColor: "{colors.night-bg}"
-    rounded: "{rounded.control}"
-    height: "52px"
-    padding: "10px 18px"
-  button-secondary:
-    backgroundColor: "{colors.night-key}"
-    textColor: "{colors.night-ink}"
-    rounded: "{rounded.control}"
-    height: "48px"
-    padding: "10px 18px"
-  tile-exact:
-    backgroundColor: "{colors.exact-night}"
-    textColor: "{colors.on-exact-night}"
-    rounded: "{rounded.tile}"
-  tile-present:
-    backgroundColor: "{colors.night-sunken}"
-    textColor: "{colors.on-present}"
-    rounded: "{rounded.tile}"
-  tile-absent:
-    backgroundColor: "{colors.night-surface}"
-    textColor: "{colors.night-faint}"
-    rounded: "{rounded.tile}"
-  key:
-    backgroundColor: "{colors.night-key}"
-    textColor: "{colors.night-ink}"
-    rounded: "{rounded.tile}"
-    height: "54px"
-  way-card:
-    backgroundColor: "{colors.night-surface}"
-    textColor: "{colors.night-ink}"
-    rounded: "{rounded.panel}"
-    padding: "16px"
-  match-chip:
-    textColor: "{colors.night-muted}"
-    typography: "{typography.label}"
-    rounded: "{rounded.pill}"
-    padding: "2px 10px"
+  sheet: "22px"
+shadows:
+  small: "3px 3px 0 ink"
+  panel: "4px 4px 0 ink"
+  hero: "6px 6px 0 ink"
+borders:
+  width: "2.5px"
+  color: "{colors.ink}"
 ---
 
 # Design System: Lexivanto
 
-Source of truth for the look: the Figma file "Lexivanto — Redesign 2027", https://www.figma.com/design/KeY08mZ8AcKEfxFJAHAido (Foundations, Components and screen pages; page 08 holds the launch animation, Your games, daily word, turn-based games, reactions and App & notifications as shipped in November 2026, with the GameRow, Reaction and DistRow components; page 09 holds the November 2026 polish pass as shipped: guest Home heading, Friends search result, Leaderboard, Competitive order and Me account panel. The TopBar component carries the shipped wordmark and 48 px streak chip; its rank badge is hidden because it was not shipped). Implementation: `public/lexi.css` (single stylesheet for the game and guide pages) and `public/fonts.css` (self-hosted Inter 400/700 and Lexend 600/800, SIL OFL). `public/style.css` remains only for the two licence pages. The September 2026 look (style/arena/premium/avatars CSS) was retired in Phase 2; its history is in git.
-
-The frontmatter lists the dark ("night") and light ("day") values; component tokens show the dark theme, which new players get by default. In CSS each role is one custom property on `:root` (light) and `:root[data-theme=dark]` (dark), for example `--exact`, `--on-exact`, `--present`, `--ink`.
+Implementation: `public/lexi.css` (one token-based stylesheet for the game and guide pages, plus `public/guides.css`) and `public/fonts.css` (self-hosted Dela Gothic One 400 and Atkinson Hyperlegible Next 400/700/800, SIL OFL; licenses in `public/font-license.html`). Reference mockups (approved by the owner, December 2026): direction C "Pop", home in the round-1 layout recoloured mint. Sections from "Layout" down keep the history of how each screen works; where they mention old colours, fonts, the flame or the dark theme, the rules in this top part win.
 
 ## Overview
 
-**Creative North Star: "The Night Scoreboard"**
+**Creative North Star: "Tiles on the table."** A bright, playful board game you could hold: cream cards with ink edges and hard offset shadows on a mint table, a few cards slightly turned, chunky display type. The board and keyboard stay the stars during play; the fun lives in Play, the streak and the results.
 
-Dark, calm surfaces with the clues lit up like a scoreboard. The board and keyboard are the stars; everything else steps back. This is Operate mode: a competitive word game used on a phone, often outdoors and in short, interrupted sessions, so precision and restraint matter more than decoration.
-
-Clues are read by shape first and colour second, so they survive colour blindness, greyscale and glare. The primary action is neutral (the ink colour), never a tile colour, so a button can never be mistaken for a clue. Each way to play has its own accent (Competitive violet, Normal cyan, Friend green, Bot slate), used for edges and labels, not for fills behind text.
-
-**Key Characteristics:**
-- Board and keyboard first; the keyboard stays fully on screen down to 320×568 and 683×384.
-- Shape-coded clues on tiles and keys.
-- Neutral primary action; accents name the way to play.
-- Every match shows a label chip saying whether it is rated.
-- Short, stateful motion that reduced-motion removes entirely.
+- **One light theme** for now (dark mode returns later as its own piece of work). `applyTheme` always sets `data-theme="light"`.
+- **Hard shadows, no blur:** small 3 px, panels 4 px, hero cards 5–6 px, always ink. Buttons press down 2 px onto a 1 px shadow.
+- **Ink edges:** 2.5 px (`--bw`) on cards, controls, typed tiles and tags.
+- **Slight turns** (−2° to +4°) only on decorative things: the Daily hero, its board preview, tags, the streak pile and the current tab. Never on the game board, its tiles or text inputs.
 
 ## Colors
 
-A deep navy night with one cyan, one amber and four quiet way-to-play accents; the light theme mirrors it with darker, AAA-safe tones.
-
-### Primary
-- **Scoreboard Cyan** (exact-night / exact-day): the exact-letter tile and key, links and the dark-theme focus ring. Its letter colour (on-exact) is at least 7:1.
-- **Lamp Amber** (present-night / present-day): the disc inside a present-letter slot, with on-present letters.
-
-### Secondary
-- **Way accents** (competitive, normal, friend, bot in both themes): card edges, match label chips and the Ranks screen. Never a large fill behind body text.
-
-### Neutral
-- **Night Navy** (night-bg, night-surface, night-raised, night-sunken): background, cards, sheets, and input or slot wells.
-- **Starlight Ink** (night-ink, night-muted, night-faint): primary, secondary and tertiary text. Night-ink is also the primary button fill.
-- **Night Lines** (night-line, night-line-strong): subtle and strong borders; control borders are at least 3:1.
-- **Day equivalents** (day-*): the same roles in the light theme.
-- **Status** (danger, warning; success shares the friend green): errors, timers and confirmations.
+- **Table:** mint background (`--bg`), cream cards (`--surface`), paper for typed tiles and inputs (`--raised`), well for empty tiles (`--sunken`).
+- **Ink:** text, edges, shadows, the keyboard tray and the tab bar.
+- **Ways to play:** Competitive tomato, Normal pink (never dark), Play a friend cream with a violet badge, Solo violet. Fills behind ink text are allowed because each passes AA with ink (tomato 5.5:1, violet 6.5:1, pink 9.1:1).
+- **Primary action:** tomato with ink text (5.5:1) in the display font. Tomato is never a clue colour.
+- **Blocked cells** (Custom) stay magenta, used for nothing else.
 
 ### Named Rules
-**The Neutral Action Rule.** The primary button uses the ink colour, never a tile or accent colour.
+**The Seven-to-One Rule.** Tile and key letters are at least 7:1 against their fill: white on cobalt 7.5:1, ink on sun 11:1, `#332c4f` on the striped stone 7.3:1 (worst stripe), `#d6d1e8` on the dark absent key 7.9:1. Body text at least 4.5:1.
 
-**The Seven-to-One Rule.** Every tile and key letter is at least 7:1 against its fill in both themes; body text at least 4.5:1; control borders at least 3:1.
+**No kind colour as text.** Way-to-play colours are fills or small squares, never text colour (pink or cream text would vanish on their own soft fills).
 
 ## Typography
 
-**Display Font:** Lexend 600/800 (fallback Inter, system-ui)
-**Body Font:** Inter 400/700 (fallback system-ui, -apple-system, Segoe UI, Roboto)
+- **Display:** Dela Gothic One 400 for titles, the wordmark, way-card titles, primary buttons and big numbers. Use its own digit spacing (no `tabular-nums`, which opens a gap inside "11"); only ticking clocks keep fixed-width digits.
+- **Body and tiles:** Atkinson Hyperlegible Next 400/700/800. Tile and key letters are 800.
+- Sizes are rem, so they follow the reader's text size. The Spelling Rule and the Few Words Rule below still apply.
 
-**Character:** Lexend's open, even letterforms make tiles, keys and numbers easy to read at a glance; Inter keeps the interface text quiet.
+## Clues (tile language)
 
-### Hierarchy
-- **Display** (Lexend 800, 1.75rem, 1.2): screen titles.
-- **Headline** (Lexend 800, 1.375rem, 1.2): dialog and section titles.
-- **Title** (Lexend 600, 1.0625rem, 1.2): card titles and sub-sections.
-- **Body** (Inter 400, 1rem, 1.5): all UI text. Sizes are in rem, so they follow the reader's text-size setting.
-- **Label** (Inter 700, 0.75rem, 0.04em, uppercase): match label chips and badges only. 12 px is the smallest text, used only for short labels; tab labels may shrink to 11 px on the narrowest phones.
-- **Tile** (Lexend 800, 46% of the tile size): letters on tiles; keys use Lexend 600.
+- **Right place:** cobalt with a white tick in the corner, ink edge and hard shadow.
+- **Wrong place:** sun yellow with a two-way arrow (↔ drawn as SVG), ink edge and hard shadow.
+- **Not in the word:** striped stone with a cross, flat (no edge, no shadow).
+- **Typed letter:** paper tile with an ink edge and a 3 px shadow. **Empty:** flat well.
+- Keys carry the same colours and marks on a cream key with a bottom lip; not-in-the-word keys go dark. Enter is tomato.
+- Mixed-up clues (Custom) stay neutral: a plain cobalt square, a yellow disc, a violet frame; no marks.
 
-### Named Rules
-**The No-Glyph Rule.** No Unicode glyphs for icons or clues. Icons are drawn SVG (24 px, 2 px stroke, round caps).
+## Elevation & Depth
 
-**The Few Words Rule.** A screen says each thing once, in the fewest words that still read as a sentence. Way cards carry a Rated / Not rated chip and one fact (streak, who you meet, the bot's name), never a tagline. The game picker gives each mode one short line (what it is), and the next screen does not repeat it. Rules a player needs once (Competitive's How it works) sit in a disclosure that opens on the first visit only. Settings that show their effect when switched on (sounds, vibration) get no Test button or description. Hints that matter only while editing (username rules) appear only while editing. The home footer keeps four links: Guides, About, Privacy, Help. In the app, the support link lives in Me and at the bottom of the result sheet only; the guide pages keep it in their full footer.
+Flat colour plus hard ink shadows. Dialogs and sheets sit on an ink scrim at 55%. The six-row board sits in a cream tray with a 6 px shadow; the keyboard sits in an ink tray.
 
-**The Spelling Rule.** Player-facing text uses American English: practice (never "practise"), color, license, canceled. One standard, so no word reads as a typo. Code names (avatarColour, data-avatar-colour) and status codes are not player-facing and stay as they are. The guess list still accepts both UK and US spellings; answers are chosen from the curated list.
+## Shapes
 
-## Layout
+Tiles 5 px, controls 10 px, panels 16 px, sheets 22 px. Tags are small ink rectangles with cream uppercase text, turned slightly.
+
+## Key screens (direction C)
+
+- **Play:** today's Daily word is the hero card (date tag, title, status, six progress pips, the player's real board, a #N badge and a tomato Play / Keep going / See result / Sign in button hanging off the bottom edge). Below it a bento: Competitive (tall, tomato, VS tiles, RATED tag), Normal (pink, "Not rated" and the live state), Play a friend (cream, violet link badge, "Send a link"), Solo (wide, violet). Short phones (760 px tall or less, under 600 px wide) use the "mix": smaller board preview without pips, Competitive becomes a wide strip, Normal and Play a friend side by side; 375 × 667 fits without scrolling, 320 × 568 scrolls about 75 px. With very large text the boxes stack in one column and the board moves under the title.
+- **Top bar:** "Lexivanto" wordmark in the display font (turned −2°; the mascot will replace the plain wordmark after the owner's sketch) and the streak as a small pile of tiles with the day count.
+- **Tab bar:** ink bar; the current tab is a cream card lifted and turned −3° with a tomato shadow.
+- **Game:** ink match tag (a coloured square per kind) in the top bar, the board tray and the ink keyboard tray.
+- **Streak screen:** a tomato sheet with a pile of tiles showing the count, "11-day streak", the last 7 days as letter tiles (played: paper tile with shadow; freeze: dashed with a snowflake; missed: dashed; today: ringed), and a violet button.
+
+## Layout (history; colours and fonts above win)
 
 - Phone: compact top bar (logo with the Lexivanto wordmark, Back, in-match exit, 56 px) and a bottom tab bar: Play, Friends, Inbox, Ranks, Me (64 px plus the safe area). From 768 px the tab bar becomes a left rail. The tab bar is hidden during a match.
 - Top bar right side: the streak chip (flame and day count, 48 px, opens the streak screen) on top-level screens when the player has a streak. Inside a flow, Back takes its place. With very large text on a narrow phone, the wordmark gives way to Back; the logo stays.
@@ -217,67 +131,15 @@ A deep navy night with one cyan, one amber and four quiet way-to-play accents; t
 - Turn-based games: a Your games list at the top of Play (rows: vs name, game type, a state chip; Your turn chips in the friend green), and an Or take turns section under Create invitation link for signed-in players. The game screen shows FRIEND GAME · TAKE TURNS and the move time left instead of a clock.
 - Me order: avatar and name (with tier and rating once rated), username, player tag, Stats, Notifications (two switches), Sound & theme, then one row of small links: How to play, Help, Privacy, Support. The app icon is the LEX tile logo on Night Navy (#07101f), with a maskable version for Android. The offline page is self-contained and follows the system theme.
 
-## Elevation & Depth
-
-Mostly flat, with tonal layering (sunken, surface, raised) doing most of the work. Three soft shadows add depth only to things that float.
-
-### Shadow Vocabulary
-- **Rest** (`--shadow-1`, 0 2px 6px): way cards and other resting cards.
-- **Float** (`--shadow-2`, 0 8px 24px): defined for floating menus; not yet used.
-- **Sheet** (`--shadow-3`, 0 16px 40px): dialogs, bottom sheets and the invitation banner.
-
-Dark-theme shadows are stronger (25–50% black) than light (8–20% navy) so they still read on navy.
-
-## Shapes
-
-Gently rounded rectangles: tiles and keys 8 px, controls 12 px, cards and panels 16 px, sheets 24 px. Chips, switches and avatars are full pills or circles. Borders are 1.5 px on controls and cards, 2 px on tiles.
-
-### Tile language
-- **Exact:** solid square with a tick in the corner.
-- **Present:** a disc inside a dark slot.
-- **Absent:** flat and dim.
-- **Locked (Duel):** the opponent's hidden guess shows as dashed tiles with a dot.
-
-The same shapes appear on keyboard keys.
-
-## Components
-
-### Buttons
-- **Shape:** rounded (12 px).
-- **Primary:** ink fill with background-coloured text, 52 px tall, bold.
-- **Secondary:** quiet key-coloured fill with a strong border, 48 px tall.
-- **Hover / Focus / Active:** a slightly darker fill on hover; a 3 px focus ring (cyan in dark, teal in light) with a 2 px offset; a 97% scale press.
-- **Icon buttons:** 48×48 with a drawn SVG mask.
-
-### Way cards
-Full-width stacked cards on Play: a 52 px icon, title and meta line, and a chevron. Each card's border uses its way-to-play accent. Badge and title sit in separate grid areas; titles never break mid-word.
-
-### Match label chip
-A pill with a 1 px current-colour border and an uppercase label (COMPETITIVE · RATED, NORMAL · NOT RATED, FRIEND GAME · NOT RATED, PRACTICE · NOT RATED).
-
-### Tiles and keyboard
-Tiles follow the tile language above. Keys are 54 px tall (46 px on short screens, never under 44 px), with the same clue shapes. Key labels are capped at 24 px (Enter at 13 px) so they never overflow at large text sizes. Enter shows a ready state when the draft is complete.
-
-**Board layouts (November 2026).** Games with six tries (the daily word, Co-op with 6) show all six rows from the start and the word is typed into the next empty row, Wordle-style, with no separate typing row; tiles grow to fill the space, up to 64 px (about 64 px on a 390 px phone, 56 px on a 1280 × 720 laptop). Open-ended games (Duel, Race, Word Swap, Co-op with 10 or unlimited tries) keep the board plus a typing row above the keyboard; revealed words are always the same size as the typing row and share its centre line with the keyboard. The latest rows sit directly above the typing row and older rounds scroll, so a word never shrinks when it is submitted. Initials badges (Duel, Co-op) sit in the left margin and never push the tiles off centre. The daily word hides the players row and the status line (the header already says "GUESS 3 OF 6").
-
-### Navigation
-Bottom tab bar with icon and label; the current tab gets a pill behind its icon and `aria-current`. Labels shrink with the screen width (11–12 px) and keep accessible names. Inbox shows a count badge.
-
-### Invitation banner
-Slides in below the top bar (or at the bottom inside a dialog) with a countdown track, Accept, Decline and Later. In a match it shrinks to a strip above the current word.
-
-### Inputs
-Sunken fill, 1.5 px strong border, 12 px radius, 52 px tall; focus is a 3 px ring with no offset.
-
 ## Do's and Don'ts
 
 ### Do:
 - **Do** keep motion short and stateful (150–420 ms, exponential ease-out): tile flip on reveal (90 ms stagger), invalid-word shake, invitation banner slide, result medal spring on a win, urgent-timer pulse, search radar.
 - **Do** remove all of that motion under `prefers-reduced-motion`.
-- **Do** check every visual change at 320, 390, 768 and 1366 px, at 683×384 (200% desktop zoom) and at 200% text, in both themes (see AGENTS.md).
+- **Do** check every visual change at 320, 390, 768 and 1366 px, at 683×384 (200% desktop zoom) and at 200% text, in the light theme (see AGENTS.md).
 
 ### Don't:
-- **Don't** use a tile colour or accent as the primary button fill.
+- **Don't** use a clue colour as a button fill (the primary is tomato, which is never a clue).
 - **Don't** convey a clue by colour alone.
 - **Don't** put anything over the board or keyboard during play.
 - **Don't** use Unicode glyphs as icons.

@@ -118,4 +118,4 @@ Real assets: the word lists and their licence notices, the avatar and logo WebP 
 
 ## Accessibility & Inclusion
 
-WCAG 2.2 AA throughout; tile and key letters meet AAA contrast (7:1). Clues are shape-coded so they do not depend on colour. New controls are at least 48×48 CSS px (keyboard keys at least 44 px tall). Light and dark themes, 200% text size and reduced motion are supported. AGENTS.md lists the release checks.
+WCAG 2.2 AA throughout; tile and key letters meet AAA contrast (7:1). Clues carry a mark (tick, two-way arrow, cross) so they do not depend on colour. New controls are at least 48×48 CSS px (keyboard keys at least 44 px tall). One light theme for now (direction C, December 2026; dark mode returns later), 200% text size and reduced motion are supported. AGENTS.md lists the release checks.

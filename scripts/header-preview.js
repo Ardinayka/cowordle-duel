@@ -9,7 +9,7 @@ export function headerPreview(selectedWidth) {
     let content = header;
     if(state === 'profile') content = content.replace('>Sign in<','>Profile<');
     if(state === 'back') content = content.replace('id="back-button" hidden','id="back-button"');
-    const doc = '<!doctype html><html data-theme="dark">'+head+'<body>'+content+'</body></html>';
+    const doc = '<!doctype html><html data-theme="light">'+head+'<body>'+content+'</body></html>';
     return '<h2>'+width+'px · '+state+'</h2><iframe title="'+width+' '+state+'" style="display:block;width:'+width+'px;height:110px;border:0" srcdoc="'+doc.replaceAll('&','&amp;').replaceAll('"','&quot;')+'"></iframe>';
   })).join('');
   return '<!doctype html><html><head><meta charset="utf-8"><title>Header regression matrix</title></head><body><details><summary>Measurements</summary><pre id="results">Loading</pre></details>'+frames+`<script>
