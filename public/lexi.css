@@ -732,8 +732,10 @@ body.playing #back-button{min-width:48px}
   #menu:has(>#step-modes:not([hidden])){padding:6px 16px 14px}
   #step-modes:not([hidden]){display:flex;flex-direction:column;min-height:calc(100dvh - var(--top-h) - var(--safe-t) - var(--tab-h) - var(--safe-b) - 20px)}
   .hero-wrap{flex:1 1 0;min-height:0;display:flex;flex-direction:column;container:hero/size;margin-bottom:34px}
-  #turns-home{margin-top:20px}
-  #step-modes:has(#turns-home:not([hidden])) .hero-wrap{min-height:190px}
+  /* Friend games waiting: the first screen stays the same and the Your games list starts just below it (the
+     page scrolls only to show the list). The bottom padding keeps the last game clear of the tab bar. */
+  #step-modes:not([hidden]){position:relative}
+  #step-modes #turns-home{position:absolute;top:100%;left:0;right:0;margin-top:20px;padding-bottom:calc(var(--tab-h) + var(--safe-b) + 16px)}
   .hero-wrap .daily-hero{flex:1;min-height:0;margin:16px 0 0;--ht:clamp(11px,min(6.2cqw,(100cqh - 84px) / 6.56),30px)}
   .hero-wrap .hero-board{margin-top:26px}
   .hero-wrap .hero-num{top:-14px;right:-6px;min-width:2.875em;height:2.875em;font-size:.9375rem}
