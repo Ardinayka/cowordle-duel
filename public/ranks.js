@@ -111,7 +111,7 @@ export function standingRow(x,{onChallenge,showTier=true}={},paint){
  who.append(name,el('span','standing-meta',placed?(showTier?x.tier+' · ':'')+record(x):'Placement '+(x.placement?.played??x.rated_games??0)+' of '+(x.placement?.of??5)));
  li.append(pos,face,who);
  li.append(el('span','standing-score',placed?String(x.rating):''));
- if(onChallenge&&x.tag&&!x.you){const b=el('button','standing-duel','Duel');b.type='button';b.setAttribute('aria-label','Challenge '+x.username+' to a Duel');b.onclick=()=>onChallenge(x.tag,b);li.append(b);}
+ if(onChallenge&&x.tag&&!x.you){const b=el('button','standing-duel','Friendly Duel');b.type='button';b.setAttribute('aria-label','Challenge '+x.username+' to a friendly Duel, not rated');b.onclick=()=>onChallenge(x.tag,b);li.append(b);}
  return li;
 }
 export function renderEveryone(data,paint){

@@ -122,6 +122,25 @@ test('a fourth rated game between the same pair in a day is played but not rated
  await search('a');const room=(await (await search('b')).json()).room;assert.equal(room.unrated,'pair_cap');assert.equal(room.stakes,undefined);
 });
 
+test('Competitive prefers an opponent you have not had a rated game with today',async t=>{
+ const e=testEnv();t.after(()=>e.sql.close());for(const n of [1,2,3])profile(e.sql,'u'+n,'LEX-00000000000'+n);
+ e.sql.prepare("INSERT INTO match_results (id,room_code,match,mode,player_a,player_b,winner,reason,rated,settled,created,queue) VALUES ('p0','P0',1,'duel','u1','u2','u1','score',1,1,?,'ranked')").run(Date.now());
+ // u2 and u3 have blocked each other, so both wait in the queue; u2 has waited longer.
+ e.sql.prepare("INSERT INTO player_blocks (id,owner,blocked,created) VALUES ('b1','u2','u3',1)").run();
+ const search=n=>matchmaking(e.DB,'s'+n,{searchId:String(n).repeat(32),name:'p'+n,mode:'duel',lang:'en',queue:'ranked'},'search',()=>'crane','LEX-00000000000'+n);
+ await search(2);e.sql.prepare('UPDATE match_queue SET created=created-1000').run();await search(3);
+ const room=(await (await search(1)).json()).room;assert.equal(room.players[1]?.tag,'LEX-000000000003');
+ const seats=e.sql.prepare("SELECT auth FROM match_queue WHERE status='matched' ORDER BY auth").all().map(r=>r.auth);assert.deepEqual(seats,['s1','s3']);
+});
+
+test('a friend Duel is never rated and records no result, even between signed-in players',async t=>{
+ const e=testEnv();t.after(()=>e.sql.close());profile(e.sql,'u1','LEX-000000000001');profile(e.sql,'u2','LEX-000000000002');
+ const g=makeRoom(rankedSettings('en'),'A','a','crane',T0);g.players[0].tag='LEX-000000000001';g.players[1]={name:'B',auth:'b',tag:'LEX-000000000002',ready:true};
+ Object.assign(g,{status:'finished',winner:0,reason:'score',match:1});
+ await settleMatch(e.DB,g,'FRIEND123456');
+ assert.equal(e.sql.prepare('SELECT COUNT(*) n FROM match_results').get().n,0);assert.equal(e.sql.prepare('SELECT COUNT(*) n FROM player_ratings').get().n,0);
+});
+
 test('the online answer pool is large, valid and never shipped to the browser',async()=>{
  assert.ok(pool.length>=2000);assert.equal(new Set(pool).size,pool.length);assert.ok(pool.every(w=>allowed.has(w)));
  const assets=JSON.stringify((await import('../server/assets.js')).default);
