@@ -248,6 +248,7 @@ test('fox reactions: Milo answers, the fitting reply is suggested, Good game clo
  h.run('Math.random=()=>0.1;miloTick();milo.opened-=2000;miloTick()');assert.equal(h.run('local.emotes?.[1]?.id'),'hello','Milo says hello soon after the match opens');
  h.run('local.emotes[1]=null');
  h.run("sendEmote('nice')");assert.equal(h.run('local.emotes[0].id'),'nice');
+ assert.equal(h.get('you-big').hidden,false,'the big fox plays beside the sender');assert.match(h.get('you-big').innerHTML,/class="fox play fox-nice"/);
  h.run('miloTick();milo.hello=true;milo.at=0;miloTick()');assert.equal(h.run('local.emotes[1].id'),'thanks','Milo thanks the player for "Nice guess"');
  assert.equal(h.run('suggestedReply()'),'','nothing to answer after a thank-you');
  h.run("local.emotes[1]=null;emote(local,1,'hello',Date.now());state=view(local,0)");assert.equal(h.run('suggestedReply()'),'hello');
@@ -255,5 +256,5 @@ test('fox reactions: Milo answers, the fitting reply is suggested, Good game clo
  h.run("local.emotes[1]=null;miloTick();milo.at=0;miloTick()");assert.equal(h.run('local.emotes[1].id'),'gg','Milo offers a good game');
  h.run("local.emotes[0]=null;sendEmote('gg')");assert.equal(h.run('local.emotes[0].id'),'gg');assert.equal(h.run('suggestedReply()'),'');
  h.run("local.status='playing';const b=Date.now();for(let i=0;i<6;i++){local.emotes[1]={id:'wow',at:b+i,n:i+1,match:local.match};state=view(local,0);renderEmotes();}");
- assert.equal(h.run('spamMuted===state.match'),true,'six reactions in a minute are hidden for the rest of the match');assert.equal(h.get('other-emote').hidden,true);
+ assert.equal(h.run('spamMuted===state.match'),true,'six reactions in a minute are hidden for the rest of the match');assert.equal(h.get('other-emote').hidden,true);assert.equal(h.get('other-big').hidden,true,'and so is their big fox');
 });

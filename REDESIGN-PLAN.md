@@ -205,7 +205,7 @@ Keep these in mind for every later phase. Figures are rules of thumb, to be rech
 
 **Emotes, shop and season rewards (added 16 Nov 2026)**
 - Emotes are preset reactions during a match, with no free chat, so there is nothing to moderate. Ship a free set of about six first, as a social feature, alongside the daily puzzle phase; then earnable ones; a shop only together with the supporter pass.
-- Rules: own art only (the fox, robot and Milo characters; never another game's emotes), a mute button, shown beside the avatar and never over the board or keyboard, announced to screen readers, still under reduced motion, rate-limited. No random packs or loot boxes.
+- Rules: own art only (the fox, robot and Milo characters; never another game's emotes), a mute button, shown beside the avatar and never over the typing row or keyboard (changed December 2026, owner: the big animated fox may cover the top corners of the board for about 2.4 s, taps pass through, mute removes it), announced to screen readers, still under reduced motion, rate-limited. No random packs or loot boxes.
 - What sells is what the opponent sees: emotes, badges, avatar frames. Keyboard and tile styles are seen only by their owner, so they are a supporter-pass perk, and every style must keep the clue shapes and the contrast rules.
 - Season rewards go by tier, not by top 10: everyone who reaches Gold gets that season's emote, Master gets a badge. A top-10 badge waits until a few hundred people play ranked, because with few players it means little and it concentrates the incentive to cheat.
 

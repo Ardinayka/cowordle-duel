@@ -576,19 +576,70 @@ body.guest #saved-friends-open,body.guest #step-friend .inline-friends{display:n
 .emote-tray button.suggested::before{content:"Reply";position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);padding:0 5px;border:2px solid var(--line);border-radius:6px;background:var(--pink);font:700 .625rem/1.3 var(--font-ui);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
 .emote-tray #emote-mute{background:var(--sunken);color:var(--ink)}
 #emote-mute .slash,#emote-mute.off .wave{display:none}#emote-mute.off .slash{display:inline}
-/* A reaction briefly replaces the sender's status line, so it never covers the board, timer or controls. */
-.emote-bubble{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:1px 8px 1px 1px;border:2px solid var(--line);border-radius:999px;background:var(--raised);color:var(--ink);font:700 .75rem/1.3 var(--font-ui);white-space:nowrap;animation:pop-in 220ms var(--ease-out)}
-.emote-bubble .fox{width:28px;height:28px;flex:none;animation:fox-pop 600ms var(--ease-out)}
+/* Big reaction (owner, December 2026): the fox jumps out of the sender's avatar, acts the emotion for about 2.4 s and
+   goes back in. It sits at the top of the play area (below the tray when that is open) and may cover the board's top
+   corners for that time, never the typing row or the keyboard, and taps pass through it. Wide strips also show the words beside the avatar. Reduced motion: the final pose, still. */
+#play-area{position:relative}
+.fox-stage{position:absolute;top:-4px;z-index:6;width:var(--fox-big);height:var(--fox-big);pointer-events:none;--fox-big:112px;--fd:2400ms}
+.fox-stage.you{left:0}.fox-stage.other{right:0}
+@media(min-width:768px){.fox-stage{--fox-big:144px}}
+@media(max-height:600px){.fox-stage{--fox-big:96px}}
+/* Very short screens already hide the player strip so the board and keyboard fit: no big fox there either. */
+@media(max-height:450px){.fox-stage{display:none}}
+.fox-stage>.fox{animation:fox-stage var(--fd) both}
+.fox-stage.you>.fox{transform-origin:16% -12%}.fox-stage.other>.fox{transform-origin:84% -12%}
+@keyframes fox-stage{0%{transform:scale(.15);opacity:0}9%{transform:scale(1.12);opacity:1}14%{transform:scale(.95)}18%,88%{transform:scale(1);opacity:1}100%{transform:scale(.15);opacity:0}}
+.emote-bubble{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:1px 10px;border:2px solid var(--line);border-radius:999px;background:var(--raised);color:var(--ink);font:700 .75rem/1.3 var(--font-ui);white-space:nowrap;animation:pop-in 220ms var(--ease-out)}
 .emote-bubble span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .player>div{min-width:0}
-/* Narrow strips have no room beside the avatar: the fox covers that player's own avatar for its 3.5 s and takes no width,
-   so the round, timer and reaction button never move. The label stays in the live announcement. */
-@container (max-width:30rem){.player .emote-bubble{position:absolute;inset-block:0;margin-block:auto;width:42px;height:42px;justify-content:center;z-index:1;padding:0;border-radius:50%;pointer-events:none}.player.you .emote-bubble{left:-3px}.player.bot .emote-bubble{right:-2px;width:48px;height:48px}.player .emote-bubble .fox{width:32px;height:32px}.player .emote-bubble span{display:none}}
-@media(max-height:700px){@container (max-width:30rem){.player.you .emote-bubble{width:36px;height:36px}.player.you .emote-bubble .fox{width:28px;height:28px}}}
+.player .emote-bubble .fox{display:none}
+/* Narrow strips have no room for the words: the big fox says it, and the live announcement reads it out. */
+@container (max-width:30rem){.player .emote-bubble{display:none}}
+/* The parts of a playing fox. f-a is the calm face it arrives with, f-b the face it changes to. */
+.fox [class^=f-]{transform-box:fill-box;transform-origin:center}
+.fox .f-a{opacity:0}.fox{--fd:2400ms}
+.fox.play .f-a{animation:f-a var(--fd) step-end both}.fox.play .f-b{animation:f-b var(--fd) step-end both}
+@keyframes f-a{0%{opacity:1}18%,100%{opacity:0}}@keyframes f-b{0%{opacity:0}18%,100%{opacity:1}}
+@keyframes f-lines{0%,19%{opacity:0;transform:scale(.7)}26%{opacity:1;transform:scale(1.06)}40%{opacity:1;transform:none}48%{opacity:.15}56%{opacity:1}70%{opacity:.15}78%,100%{opacity:1}}
+/* Wow: ears shoot up, eyes pop, the mouth drops open. */
+.fox-wow .f-ears{transform:translateY(-6px)}
+.fox-wow.play .f-ears{animation:wow-ears var(--fd) both}.fox-wow.play .f-all{animation:wow-jump var(--fd) both}.fox-wow.play .f-pop{animation:wow-eyes var(--fd) both}.fox-wow.play .f-o{animation:wow-mouth var(--fd) both}.fox-wow.play .f-lines{animation:f-lines var(--fd) both}
+@keyframes wow-ears{0%,17%{transform:none}24%{transform:translateY(-12px)}30%,100%{transform:translateY(-6px)}}
+@keyframes wow-jump{0%,17%{transform:none}24%{transform:translateY(-9px) scale(1.04,.97)}31%{transform:translateY(2px) scale(.97,1.03)}36%,100%{transform:none}}
+@keyframes wow-eyes{0%,18%{transform:scale(.4)}25%{transform:scale(1.3)}31%{transform:scale(1)}50%,75%{transform:scale(1.1)}60%,85%,100%{transform:scale(1)}}
+@keyframes wow-mouth{0%,18%{transform:scaleY(.2)}28%{transform:scaleY(1.25)}34%,100%{transform:none}}
+/* Oops: the eyes fill with water, then tears roll down both cheeks while the fox sobs. */
+.fox-oops .f-fill{transform-origin:50% 100%}.fox-oops .f-tear{transform-origin:50% 0}
+.fox-oops.play .f-fill{animation:oops-fill var(--fd) both}.fox-oops.play .f-glint{animation:oops-glint var(--fd) both}.fox-oops.play .f-tear{animation:oops-tear var(--fd) both}.fox-oops.play .t2{animation-delay:150ms}
+.fox-oops.play .f-wob{animation:oops-wob 280ms ease-in-out 430ms 6 alternate}.fox-oops.play .f-all{animation:oops-sob var(--fd) both}
+@keyframes oops-fill{0%,18%{transform:scaleY(0)}38%,100%{transform:scaleY(1)}}
+@keyframes oops-glint{0%,22%,100%{transform:none}30%,50%,70%{transform:translate(-1.2px,1px)}40%,60%,80%{transform:translate(1px,0)}}
+@keyframes oops-tear{0%,34%{opacity:0;transform:translateY(-8px) scale(.2)}42%{opacity:1;transform:translateY(-6px) scale(1)}57%{opacity:1;transform:translateY(24px) scale(1,1.15)}61%{opacity:0;transform:translateY(30px) scale(1)}62%{opacity:0;transform:translateY(-8px) scale(.2)}70%{opacity:1;transform:translateY(-6px) scale(1)}84%,100%{opacity:1;transform:none}}
+@keyframes oops-wob{from{transform:translateX(-1.5px)}to{transform:translateX(1.5px) scaleY(1.3)}}
+@keyframes oops-sob{0%,40%,84%,100%{transform:none}46%,58%,70%{transform:translateY(2px) rotate(-3deg)}52%,64%,76%{transform:translateY(-1px) rotate(3deg)}}
+/* Nice guess: a happy nod while the sparkles burst and twinkle. */
+.fox-nice .f-all,.fox-hello .f-all,.fox-thanks .f-all,.fox-gg .f-all,.fox .f-paw{transform-origin:50% 100%}
+.fox-nice.play .f-all{animation:nice-nod var(--fd) both}.fox-nice.play .f-spark{animation:nice-spark var(--fd) both}.fox-nice.play .s2{animation-delay:160ms}.fox-nice.play .s3{animation-delay:320ms}
+@keyframes nice-nod{0%,18%,58%,100%{transform:none}26%,42%{transform:translateY(4px) scale(1.03,.95)}34%{transform:translateY(-3px)}50%{transform:translateY(-2px)}}
+@keyframes nice-spark{0%,20%{transform:scale(0) rotate(-90deg)}30%{transform:scale(1.5) rotate(10deg)}36%{transform:scale(1) rotate(20deg)}50%{transform:scale(.55) rotate(60deg)}62%{transform:scale(1.25) rotate(100deg)}74%{transform:scale(.7) rotate(140deg)}86%,100%{transform:scale(1) rotate(180deg)}}
+/* Hello: the paw pops up and waves. */
+.fox-hello.play .f-paw{animation:hello-paw var(--fd) both}.fox-hello.play .f-lines{animation:f-lines var(--fd) both}.fox-hello.play .f-all{animation:hello-tilt var(--fd) both}
+@keyframes hello-paw{0%,16%{opacity:0;transform:translateY(26px) scale(.5)}17%{opacity:1}24%{opacity:1;transform:translateY(-4px)}30%,46%,62%{transform:rotate(-24deg)}38%,54%,70%{transform:rotate(18deg)}80%,100%{transform:none}}
+@keyframes hello-tilt{0%,22%,82%,100%{transform:none}34%,58%{transform:rotate(-4deg)}46%,70%{transform:rotate(3deg)}}
+/* Thanks: eyes close happily, a heart pops out and beats. */
+.fox-thanks.play .f-heart{animation:thanks-heart var(--fd) both}.fox-thanks.play .f-all{animation:thanks-sway var(--fd) both}
+@keyframes thanks-heart{0%,20%{transform:translate(-34px,34px) scale(0)}32%{transform:translate(0,-4px) scale(1.45)}38%{transform:scale(1)}50%,66%{transform:scale(1.25)}58%,74%,100%{transform:scale(1)}}
+@keyframes thanks-sway{0%,20%,100%{transform:none}36%,64%{transform:rotate(-3deg)}50%,78%{transform:rotate(3deg)}}
+/* Good game: a wink, the letters stamp in, the paw pumps and confetti pops. */
+.fox-gg.play .f-sign{animation:gg-sign var(--fd) both}.fox-gg.play .f-g{animation:gg-stamp var(--fd) both;animation-delay:140ms}.fox-gg.play .g2{animation-delay:320ms}.fox-gg.play .f-paw{animation:gg-paw var(--fd) both}.fox-gg.play .f-bit{animation:gg-bit var(--fd) both}.fox-gg.play .b2{animation-delay:120ms}.fox-gg.play .b3{animation-delay:240ms}.fox-gg.play .f-all{animation:gg-thud var(--fd) both}
+@keyframes gg-sign{0%,18%{opacity:0;transform:translateY(24px) scale(.3)}19%{opacity:1}27%{transform:translateY(-5px) scale(1.12)}33%,100%{opacity:1;transform:none}}
+@keyframes gg-stamp{0%,20%{opacity:0;transform:scale(2.6) rotate(-20deg)}28%{opacity:1;transform:scale(.85)}33%{transform:scale(1.12)}38%,100%{opacity:1;transform:none}}
+@keyframes gg-paw{0%,18%{opacity:0;transform:translateY(20px) scale(.5)}19%{opacity:1}26%{opacity:1;transform:translateY(-6px)}32%,58%,74%,100%{transform:none}50%,66%{transform:translateY(-7px)}}
+@keyframes gg-bit{0%,36%{opacity:0;transform:translateY(26px) scale(.2)}46%{opacity:1;transform:translateY(-10px) scale(1.25) rotate(140deg)}60%,100%{opacity:1;transform:rotate(360deg)}}
+@keyframes gg-thud{0%,26%,34%,42%,100%{transform:none}29%,37%{transform:translateY(3px) scale(1.02,.97)}}
 .result-react{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:0 0 12px}
-.result-react .emote-bubble{font-size:.875rem}.result-react .emote-bubble .fox{width:36px;height:36px}
+.result-react .emote-bubble{font-size:.875rem;padding:1px 12px 1px 2px}.result-react .emote-bubble .fox{flex:none;width:56px;height:56px}
 .result-gg{padding:2px 16px 2px 2px;border-radius:999px}.result-gg .fox-slot{display:block;width:40px;height:40px}
-@keyframes fox-pop{0%{transform:scale(.4) rotate(-14deg)}60%{transform:scale(1.15) rotate(6deg)}100%{transform:none}}
 .player:has(.emote-bubble:not([hidden])) small{display:none}
 
 @keyframes pop-in{from{opacity:0;transform:translateY(-4px) scale(.9)}}
@@ -609,7 +660,7 @@ body.guest #saved-friends-open,body.guest #step-friend .inline-friends{display:n
 .daily-result{width:100%;text-align:left}
 .daily-result h3{margin:12px 0 6px;font-size:.9375rem}
 .daily-friends{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:.9375rem}
-@media(prefers-reduced-motion:reduce){.emote-bubble,.emote-bubble .fox{animation:none}.launch .tile,.launch.go .tile.flip,.launch.count .tile.count-flip{animation:none!important}.launch{transition:none}}
+@media(prefers-reduced-motion:reduce){.emote-bubble,.fox-stage>.fox,.fox.play [class^=f-]{animation:none!important}.launch .tile,.launch.go .tile.flip,.launch.count .tile.count-flip{animation:none!important}.launch{transition:none}}
 #step-games .mode-visual-grid>button.mode-launch{grid-template-areas:"glyph title" "glyph text" "glyph activity";min-height:84px}
 #step-games .mode-activity{display:none}
 .rank-card{display:grid;gap:4px;padding:20px;margin:8px 0 4px;border-radius:var(--r-panel);border:var(--bw) solid var(--ink);background:var(--competitive-soft);box-shadow:var(--shadow-2);text-align:center}
