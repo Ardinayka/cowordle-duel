@@ -205,3 +205,5 @@ SELECT day FROM play_days WHERE player=? UNION SELECT day FROM daily_results WHE
 ## Quick messages (migration 0022, December 2026)
 
 Migration `drizzle/0022_friend_messages.sql` is additive: one new table, `friend_messages` (id, sender, recipient, phrase id, created, seen_at), with indexes on (recipient, created) and created. Apply it per database, preview first (`lexivanto-preview`), then production (`lexivanto-production`), each only with the owner's approval. The code runs safely before the migration: without the table, friends load normally, `messages` is `null`, and the Message buttons stay hidden. Rows older than 30 days are deleted whenever a message is sent; removing or blocking a friend and deleting an account also delete the pair's or player's messages. The phrase list lives in both `server/friends.js` and `public/friends.js`; change them together.
+
+Applied on 10 December 2026, with the owner's approval, to `lexivanto-preview` and then `lexivanto-production`. The table and both indexes were confirmed in each database afterwards.
