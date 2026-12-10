@@ -92,7 +92,7 @@ Blocking is persistent, removes the friendship and outstanding invitations, and 
 
 ## Reliability and presentation
 
-The word history scrolls independently of the current word and keyboard on normal-height phones. Tiles use a consistent grid before and after reveal. Very short or zoomed windows retain scrolling so controls remain reachable. Avatars and the logo use compact individual WebP files. Cache versioning applies only to matching asset versions. Light/dark themes, clue symbols and touch feedback remain; sound and vibration default off.
+The word history scrolls independently of the current word and keyboard on normal-height phones. Tiles use a consistent grid before and after reveal. Very short or zoomed windows retain scrolling so controls remain reachable. Avatars are 12 flat tile faces (December 2026: the six earlier characters redrawn, plus Beanie, Headphones, Bow, Curls, Glasses and Sprout), small SVG files shown on the player's color; players keep the character they chose. The logo is a compact WebP file. Cache versioning applies only to matching asset versions. Light/dark themes, clue symbols and touch feedback remain; sound and vibration default off.
 
 Room connection heartbeats write at most about once per 15 seconds per seat. After 35 seconds without a peer heartbeat the UI says reconnecting; after 90 seconds it says offline. This never extends deadlines or changes results. A player's own connection failure preserves the draft. Rate-limited polling pauses until retry time; cancellation/leaving has a separate server budget.
 
@@ -106,7 +106,7 @@ Aggregate daily counters and a one-way hash of the device code kept in the brows
 
 ## Evidence on Hand
 
-Real assets: the word lists and their licence notices, the avatar and logo WebP files, the redesign Figma file (https://www.figma.com/design/KeY08mZ8AcKEfxFJAHAido) and REDESIGN-PLAN.md (critique and roadmap). Usage figures exist only as the aggregate counters described in Measurement. There are no testimonials, reviews, press, player counts or win-rate claims; do not invent them.
+Real assets: the word lists and their licence notices, the avatar SVG files and the logo files, the redesign Figma file (https://www.figma.com/design/KeY08mZ8AcKEfxFJAHAido) and REDESIGN-PLAN.md (critique and roadmap). Usage figures exist only as the aggregate counters described in Measurement. There are no testimonials, reviews, press, player counts or win-rate claims; do not invent them.
 
 ## Product Principles
 

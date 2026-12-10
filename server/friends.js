@@ -25,7 +25,7 @@ export async function friendsRoute(request,db,notify=null){
  if(request.headers.get('origin')!==new URL(request.url).origin||!request.headers.get('content-type')?.startsWith('application/json'))return json({error:'Invalid request origin.'},403);
  const raw=await request.text();if(raw.length>2048)return json({error:'Request too large.'},413);let body;try{body=JSON.parse(raw);}catch{return json({error:'Invalid request.'},400);}if(!body||body.csrf!==session.csrf)return json({error:'Your session expired. Refresh and try again.'},403);
  if(path==='avatar'){
-  if(!['irish','astronaut','fox','knight','robot','explorer'].includes(body.avatar)||!['#51d4ff','#f5b84c','#bba2ff','#71e2b1','#ff9d91','#8ebaff'].includes(body.colour))return json({error:'Choose an available avatar and colour.'},400);
+  if(!['irish','astronaut','fox','knight','robot','explorer','beanie','headphones','bow','curls','glasses','sprout'].includes(body.avatar)||!['#51d4ff','#f5b84c','#bba2ff','#71e2b1','#ff9d91','#8ebaff'].includes(body.colour))return json({error:'Choose an available avatar and colour.'},400);
   await db.prepare('UPDATE friend_profiles SET avatar=?,colour=? WHERE user_id=?').bind(body.avatar,body.colour,me).run();return json({ok:true,avatar:body.avatar,colour:body.colour});
  }
  if(path==='username'){
