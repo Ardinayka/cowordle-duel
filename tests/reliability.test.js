@@ -110,6 +110,8 @@ test('public binary assets preserve bytes, support conditional caching, and keep
  const head=await worker.fetch(new Request('https://game.test/lexivanto-logo.webp',{method:'HEAD'}),e);assert.equal((await head.text()).length,0);
  const html=await (await worker.fetch(new Request('https://game.test/'),e)).text();const versioned=html.match(/(?:\.\/|\/)?lexivanto-logo\.webp\?v=[a-f0-9]+/)[0];
  assert.match((await worker.fetch(new Request(new URL(versioned,'https://game.test/')),e)).headers.get('cache-control'),/immutable/);
+ const ico=await worker.fetch(new Request('https://game.test/favicon.ico'),e);assert.equal(ico.headers.get('content-type'),'image/x-icon');assert.deepEqual([...new Uint8Array(await ico.arrayBuffer()).slice(0,4)],[0,0,1,0]);
+ assert.match(html,/href="\/favicon-fox\.png"/);assert.match(html,/href="\/apple-touch-icon-fox\.png"/);assert.equal((await worker.fetch(new Request('https://game.test/favicon-fox.png'),e)).headers.get('content-type'),'image/png');
  for(const path of ['/privacy.html','/contact.html'])assert.equal((await worker.fetch(new Request('https://game.test'+path),e)).status,200);
  const sitemap=await (await worker.fetch(new Request('https://game.test/sitemap.xml'),e)).text();assert.equal((sitemap.match(/<loc>/g)||[]).length,8);
  for(const loc of sitemap.match(/<loc>[^<]+/g)){const r=await worker.fetch(new Request(loc.slice(5).replace('https://lexivanto.com','https://game.test')),e);assert.equal(r.status,200,loc);assert.equal(r.headers.get('x-robots-tag'),'index, follow',loc);}

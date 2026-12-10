@@ -3,6 +3,7 @@
 // Needs Playwright with Chromium (not a project dependency; it is only used to draw the files).
 // The art is original to Lexivanto. The fox is the same drawing as public/fox.js; the letter uses Dela Gothic One.
 // Small sizes (top bar, browser tab, guide pages) show the fox head alone: the tile is unreadable below about 40 px.
+// Browser tabs and search results use favicon-fox.png and favicon.ico: fixed names (never versioned) on mint, as Google asks.
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 const PUB=path.join(__dirname,'..','public');
 const C={mint:'#52d9a2',cream:'#fff6e3',raised:'#fffdf7',ink:'#1b1436',tomato:'#ff5436'};
@@ -14,6 +15,9 @@ const MARK=fox(3,204,238)+tile(340,368,186,5,'L',{sw:13,sh:14,fs:140});
 // Full-bleed square: phones and stores cut the corner shape themselves. scale<1 keeps the art inside Android's safe circle.
 const icon=(scale=.94)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="${C.mint}"/><g transform="translate(256 256) scale(${scale}) translate(-256 -256)">${MARK}</g></svg>`;
 const HEAD=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 1 116 116">${fox(1,58,72,false)}</svg>`;
+const FAV=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 116"><rect width="116" height="116" fill="${C.mint}"/><g transform="translate(58 60) scale(.84) translate(-58 -59)">${fox(1,58,72,false)}</g></svg>`;
+// An .ico file may hold a PNG image directly: 6-byte header, one 16-byte entry, then the PNG.
+const ico=(png,size)=>{const h=Buffer.alloc(22);h.writeUInt16LE(0,0);h.writeUInt16LE(1,2);h.writeUInt16LE(1,4);h.writeUInt8(size,6);h.writeUInt8(size,7);h.writeUInt16LE(1,10);h.writeUInt16LE(32,12);h.writeUInt32LE(png.length,14);h.writeUInt32LE(22,18);return Buffer.concat([h,png]);};
 const fonts=fs.readFileSync(path.join(PUB,'fonts.css'),'utf8');
 const page=inner=>`<style>${fonts}html,body{margin:0}svg{display:block;width:100%;height:100%}</style>${inner}`;
 const OG=`<div style="width:1200px;height:630px;background:${C.mint};color:${C.ink};position:relative;overflow:hidden;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif">
@@ -24,13 +28,17 @@ const OG=`<div style="width:1200px;height:630px;background:${C.mint};color:${C.i
 (async()=>{
   const b=await chromium.launch();
   const shot=async(html,w,h,file,omit=false)=>{const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:1});await p.setContent(page(html));await p.evaluate(()=>document.fonts.ready);
-    if(!await p.evaluate(()=>document.fonts.check("40px 'Dela Gothic One'")))throw new Error('Display font did not load');
+    if(html.includes('<text')||html.includes('Dela Gothic'))if(!await p.evaluate(()=>document.fonts.check("40px 'Dela Gothic One'")))throw new Error('Display font did not load');
     await p.waitForTimeout(200);await p.screenshot({path:path.join(PUB,file),omitBackground:omit});await p.close();};
   await shot(icon(),512,512,'icon-512.png');
   await shot(icon(),192,192,'icon-192.png');
   await shot(icon(),180,180,'apple-touch-icon.png');
   await shot(icon(.7),512,512,'icon-maskable-512.png');
   await shot(OG,1200,630,'og-image.png');
+  await shot(icon(),180,180,'apple-touch-icon-fox.png');
+  await shot(FAV,96,96,'favicon-fox.png');
+  await shot(FAV,48,48,'favicon-48.tmp.png');
+  fs.writeFileSync(path.join(PUB,'favicon.ico'),ico(fs.readFileSync(path.join(PUB,'favicon-48.tmp.png')),48));fs.rmSync(path.join(PUB,'favicon-48.tmp.png'));
   // Fox head: SVG master plus a WebP for the pages that already link lexivanto-logo.webp.
   fs.writeFileSync(path.join(PUB,'lexivanto-logo.svg'),HEAD+'\n');
   const p=await b.newPage({viewport:{width:192,height:192},deviceScaleFactor:1});await p.setContent(page(HEAD));
