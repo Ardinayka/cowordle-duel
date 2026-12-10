@@ -19,15 +19,53 @@ test('Competitive Duel is best of 3 with a 45 s clock, a 20 s reply clock and a 
  const v=view(g,0,start+5000);assert.equal(v.words[0].answer,'crane');assert.equal(v.answer,null);assert.equal(JSON.stringify(v).includes('pudgy'),false,'future answers stay on the server');
  const w2=g.startsAt;assert.equal(w2,start+5000+4000);
  guess(g,0,'sloth',allowed,w2+100);guess(g,1,'slate',allowed,w2+200);assert.deepEqual(g.score,[1,1]);assert.equal(g.word,3);
- // Word 3: only player 1 locks before the clock runs out, so player 1 wins the word and the match.
- const w3=g.startsAt;guess(g,1,'crane',allowed,w3+100);assert.equal(expire(g,w3+20100),true);
- assert.equal(g.status,'finished');assert.equal(g.reason,'score');assert.equal(g.winner,1);assert.deepEqual(g.score,[1,2]);
+ // 1–1 going into word 3, so word 3 is sudden death: own boards, first correct guess wins.
+ const w3=g.startsAt;assert.equal(g.sd,true);guess(g,1,'crane',allowed,w3+100);assert.equal(g.status,'playing');guess(g,0,'pudgy',allowed,w3+900);
+ assert.equal(g.status,'finished');assert.equal(g.reason,'score');assert.equal(g.winner,0);assert.deepEqual(g.score,[2,1]);assert.equal(g.words[2].sudden,true);
  assert.throws(()=>rematch(g,0,'crane'),/no_rematch/);
 });
 
-test('an idle Competitive match times out word by word and ends level when nobody guesses',()=>{
+test('an idle Competitive match times out word by word, then sudden death ends with no winner when nobody guesses',()=>{
  const g=rankedRoom();assert.equal(expire(g,T0+10*60000),true);
- assert.equal(g.status,'finished');assert.equal(g.words.length,3);assert.deepEqual(g.score,[0,0]);assert.equal(g.winner,null);
+ assert.equal(g.status,'finished');assert.equal(g.reason,'timeout');assert.equal(g.words.length,3);assert.equal(g.words[2].sudden,true);assert.deepEqual(g.score,[0,0]);assert.equal(g.winner,null);
+});
+
+// Plays one round: both lock a guess (seat 0 first).
+const round=(g,a,b,t)=>{guess(g,0,a,allowed,t);guess(g,1,b,allowed,t+500);};
+const misses=['slate','audio','gamer','tears','lions','drink','fjord','vexed'];
+const drawWord=(g,t)=>{for(let r=0;r<4;r++)round(g,misses[2*r],misses[2*r+1],t+r*2000);};
+
+test('a Competitive word ends after 4 rounds with no winner when nobody solves it',()=>{
+ const g=rankedRoom(),s=T0+3000;for(let r=0;r<3;r++){round(g,misses[2*r],misses[2*r+1],s+r*2000);assert.equal(g.round,r+2);}
+ round(g,misses[6],misses[7],s+6000);assert.equal(g.word,2);assert.deepEqual(g.score,[0,0]);assert.equal(g.words[0].winner,null);assert.equal(g.words[0].reason,'rounds');assert.equal(g.rows.length,0);
+});
+
+test('2–0 ends the match after word 2; both solving in one round goes to the earlier lock',()=>{
+ const g=rankedRoom();round(g,'crane','crane',T0+3000);assert.deepEqual(g.score,[1,0]);
+ round(g,'sloth','slate',g.startsAt+100);assert.equal(g.status,'finished');assert.equal(g.winner,0);assert.deepEqual(g.score,[2,0]);assert.equal(g.reason,'score');
+});
+
+test('1–0 going into word 3: a drawn word 3 gives the leader the match',()=>{
+ const g=rankedRoom();drawWord(g,T0+3000);round(g,'slate','sloth',g.startsAt+100);assert.deepEqual(g.score,[0,1]);assert.equal(g.word,3);assert.equal(g.sd,false,'1–0 is not sudden death');
+ drawWord(g,g.startsAt+100);assert.equal(g.status,'finished');assert.equal(g.winner,1);assert.deepEqual(g.score,[0,1]);assert.equal(g.words.length,3);
+});
+
+test('1–0 going into word 3 and the trailer wins it: word 4 is sudden death',()=>{
+ const g=rankedRoom();drawWord(g,T0+3000);round(g,'slate','sloth',g.startsAt+100);
+ round(g,'pudgy','slate',g.startsAt+100);assert.deepEqual(g.score,[1,1]);assert.equal(g.word,4);assert.equal(g.sd,true);assert.equal(g.status,'playing');
+ const t=g.startsAt;guess(g,0,'slate',allowed,t+100);guess(g,0,'audio',allowed,t+200);assert.equal(g.boards[0].length,2);
+ guess(g,1,g.answer,allowed,t+300);assert.equal(g.status,'finished');assert.equal(g.winner,1);assert.deepEqual(g.score,[1,2]);
+});
+
+test('0–0 going into word 3: sudden death hides the other board, runs a clock per player and ends after 3 missed clocks',()=>{
+ const g=rankedRoom();drawWord(g,T0+3000);drawWord(g,g.startsAt+100);assert.equal(g.word,3);assert.equal(g.sd,true);
+ const t=g.startsAt;assert.throws(()=>guess(g,0,'slate',allowed,t-10),/not_started/);
+ guess(g,0,'slate',allowed,t+1000);assert.throws(()=>guess(g,0,'slate',allowed,t+1500),/repeated/);
+ const v0=view(g,0,t+2000),v1=view(g,1,t+2000);assert.equal(v0.sd,true);assert.equal(v0.boards[0].length,1);assert.equal(v1.boards[0].length,0,'opponent letters stay hidden');assert.deepEqual(v1.counts,[1,0]);
+ assert.equal(v0.deadline,t+46000);assert.equal(v1.deadline,t+45000);
+ // Player 1 never guesses; player 0 keeps guessing in time. Each missed clock skips player 1's guess.
+ guess(g,0,'audio',allowed,t+40000);guess(g,0,'gamer',allowed,t+80000);guess(g,0,'tears',allowed,t+120000);
+ expire(g,t+135001);assert.equal(g.status,'finished');assert.equal(g.winner,0);assert.equal(g.reason,'timeout');assert.deepEqual(g.score,[1,0]);
 });
 
 test('leaving before any guess is no contest; leaving later forfeits',()=>{
@@ -73,7 +111,7 @@ test('matching uses a widening rating window and starts with no ready check',asy
  e.sql.prepare('UPDATE match_queue SET created=created-31000 WHERE auth=?').run('a');
  const matched=await (await search('b','LEX-000000000002')).json();assert.equal(matched.status,'matched','window has widened to 300');
  const room=matched.room;assert.equal(room.status,'playing','no ready check');assert.equal(room.queue,'ranked');assert.equal(room.word,1);assert.ok(room.stakes.win>0&&room.stakes.lose<0);
- const g=JSON.parse(e.sql.prepare('SELECT data FROM rooms').get().data);assert.equal(new Set(g.answers).size,3);
+ const g=JSON.parse(e.sql.prepare('SELECT data FROM rooms').get().data);assert.equal(new Set(g.answers).size,4);
  assert.equal(windowFor(0),100);assert.equal(windowFor(59000),400);assert.equal(windowFor(60000),null);
 });
 

@@ -66,7 +66,7 @@ export async function matchmaking(storage,auth,body,action,chooseAnswer,verified
     const first=chooseAnswer(config.lang),g=makeRoom(config,ticket.name,auth,first,Date.now());g.online=true;g.queue=ranked?'ranked':'normal';g.players[0].tag=ticket.player_tag||null;g.players[0].ready=false;g.players[1]={name:peer.name,auth:peer.auth,tag:peer.player_tag||null,ready:false};
     if(ranked){
       // No ready check: the first word starts after a 3-second introduction showing what is at stake.
-      const second=chooseAnswer(config.lang,[first]);g.answers=[first,second,chooseAnswer(config.lang,[first,second])];
+      const second=chooseAnswer(config.lang,[first]);const third=chooseAnswer(config.lang,[first,second]);g.answers=[first,second,third,chooseAnswer(config.lang,[first,second,third])];
       const ra=await competitiveStatus(storage,ticket.user_id),rb=await competitiveStatus(storage,peer.user_id);
       if(await ratedPairGames(storage,ticket.user_id,peer.user_id)>=PAIR_CAP)g.unrated='pair_cap';
       else g.stakes=[stakesFor(ra.rating,rb.rating),stakesFor(rb.rating,ra.rating)];

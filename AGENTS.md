@@ -28,7 +28,7 @@ The owner approved the 14 rule changes listed on the "Rule changes to approve" p
 - Now: release evidence also covers both themes at each required width, and 200% text size.
 - Phase 2 (built November 2026): navigation is a top bar plus a bottom tab bar (Play, Friends, Inbox, Ranks, Me; a left rail from 768 px). The Header rules above now apply to the top bar and the tab bar together; the phone trophy-icon rule is replaced by the labelled Ranks tab. The stacked cards on Play are the four ways to play (Competitive, Normal, Play a friend, Solo; Solo replaced Practice vs bot in December 2026, approved by the owner); the mode cards remain as the game picker. Badge/title separation and no mid-word breaks still apply to both.
 - Solo (December 2026): the Custom cell picker keeps 48×48 px cells; when 6 or 7 letters do not fit a very small phone it scrolls sideways inside its own box, never the page. Tiles on the board are not controls and may be smaller.
-- Phase 3: ranked Duel becomes best of 3 words with a 45-second clock, no ready check, and sign-in required.
+- Phase 3: ranked Duel becomes best of 3 words with a 45-second clock, no ready check, and sign-in required. December 2026 (owner): at most 4 rounds per word, and a level score going into word 3 means a sudden-death word (separate boards, first to solve wins), so a Competitive match has a winner.
 
 ## Approved changes (December 2026 redesign, direction C)
 The owner approved these changes with the direction C mockups (light, playful, hard shadows):
