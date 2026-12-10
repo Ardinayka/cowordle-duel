@@ -95,10 +95,12 @@ test('placements end with a tier, leaving earns a cooldown, and existing ratings
  assert.equal(e.sql.prepare('SELECT rated FROM match_results WHERE match=6').get().rated,0);
 });
 
-test('Competitive needs sign-in and no cooldown; the optional Normal-games unlock counts finished Normal games',async t=>{
+test('Competitive needs sign-in and no cooldown; 3 finished Normal games unlock it',async t=>{
  const e=testEnv();t.after(()=>e.sql.close());profile(e.sql,'u1','LEX-000000000001');
- assert.equal((await competitiveStatus(e.DB,'u1')).unlocked,true,'unlock rule is off while the player base is small');
- assert.equal((await competitiveStatus(e.DB,'u1',Date.now(),5)).unlocked,false);normalGames(e.sql,'u1',5);assert.equal((await competitiveStatus(e.DB,'u1',Date.now(),5)).unlocked,true);
+ assert.equal((await competitiveStatus(e.DB,'u1')).unlocked,false,'3 Normal games unlock Competitive');normalGames(e.sql,'u1',2);assert.equal((await competitiveStatus(e.DB,'u1')).unlocked,false);
+ e.sql.prepare("INSERT INTO match_results (id,room_code,match,mode,player_a,player_b,winner,reason,rated,settled,created,queue) VALUES ('x','X',1,'duel','u1',null,null,'cancelled',0,1,?,'normal')").run(Date.now());assert.equal((await competitiveStatus(e.DB,'u1')).unlocked,false,'cancelled games do not count');
+ e.sql.prepare("INSERT INTO match_results (id,room_code,match,mode,player_a,player_b,winner,reason,rated,settled,created,queue) VALUES ('y','Y',1,'duel',null,'u1','u1','solved',0,1,?,'normal')").run(Date.now());assert.equal((await competitiveStatus(e.DB,'u1')).unlocked,true);
+ assert.equal((await competitiveStatus(e.DB,'u1',Date.now(),5)).unlocked,false);for(const i of [7,8])e.sql.prepare("INSERT INTO match_results (id,room_code,match,mode,player_a,player_b,winner,reason,rated,settled,created,queue) VALUES (?,?,1,'duel','u1',null,null,'solved',0,1,?,'normal')").run('z'+i,'Z'+i,Date.now());assert.equal((await competitiveStatus(e.DB,'u1',Date.now(),5)).unlocked,true);
 });
 test('matching uses a widening rating window and starts with no ready check',async t=>{
  const e=testEnv();t.after(()=>e.sql.close());profile(e.sql,'u1','LEX-000000000001');profile(e.sql,'u2','LEX-000000000002');
@@ -123,7 +125,7 @@ test('a fourth rated game between the same pair in a day is played but not rated
 });
 
 test('Competitive prefers an opponent you have not had a rated game with today',async t=>{
- const e=testEnv();t.after(()=>e.sql.close());for(const n of [1,2,3])profile(e.sql,'u'+n,'LEX-00000000000'+n);
+ const e=testEnv();t.after(()=>e.sql.close());for(const n of [1,2,3]){profile(e.sql,'u'+n,'LEX-00000000000'+n);normalGames(e.sql,'u'+n,3);}
  e.sql.prepare("INSERT INTO match_results (id,room_code,match,mode,player_a,player_b,winner,reason,rated,settled,created,queue) VALUES ('p0','P0',1,'duel','u1','u2','u1','score',1,1,?,'ranked')").run(Date.now());
  // u2 and u3 have blocked each other, so both wait in the queue; u2 has waited longer.
  e.sql.prepare("INSERT INTO player_blocks (id,owner,blocked,created) VALUES ('b1','u2','u3',1)").run();

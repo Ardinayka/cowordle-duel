@@ -194,6 +194,7 @@ Keep these in mind for every later phase. Figures are rules of thumb, to be rech
 **Product priorities**
 1. **A reason to return daily.** Phase 4 (one shared daily puzzle, a streak with a fair freeze, a spoiler-free share grid) comes next after Phase 3. The share grid is also the main marketing channel.
 2. **Design for an empty room.** Every online feature must work with very few players: say honestly when queues are quiet, offer a bot or a friend link, and avoid gates that need other players (the 5-Normal-games unlock stays off until queues are busy). Add asynchronous friend games (take your turn when you can, with a notification) after the daily puzzle.
+   - December 2026 (owner): the Normal-games unlock is now on at 3 games, to slow down fake accounts farming Competitive. This knowingly overrides the gate exception above; revisit if new players get stuck waiting for Normal opponents.
 3. **The first minute.** First-time visitors go straight into an easy bot Duel with two or three tips. Fix the reload that loses a bot game.
 
 **Income: a supporter pass, not ads or advantages.**

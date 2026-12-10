@@ -2,9 +2,10 @@ const json=(data,status=200)=>Response.json(data,{status,headers:{'cache-control
 
 // Competitive rules (REDESIGN-PLAN.md section 3B). Existing ratings are never recalculated;
 // these rules apply to games settled from Phase 3 onwards.
-// UNLOCK_NORMAL_GAMES: Normal games required before Competitive. Off (0) while the player base is small,
-// because an empty Normal queue would lock everyone out; set to 5 once queues are busy (REDESIGN-PLAN.md section 8).
-export const PLACEMENTS=5,UNLOCK_NORMAL_GAMES=0,FLOOR=400,START=1000,PAIR_CAP=3,DAY=864e5;
+// UNLOCK_NORMAL_GAMES: finished Normal-queue games required before a first Competitive game (friend games do not count).
+// The owner switched it on at 3 in December 2026 to slow down throwaway accounts, accepting that new players wait for
+// Normal opponents while queues are quiet. Players with any rated game are never locked.
+export const PLACEMENTS=5,UNLOCK_NORMAL_GAMES=3,FLOOR=400,START=1000,PAIR_CAP=3,DAY=864e5;
 export const TIERS=[['Bronze',0],['Silver',900],['Gold',1000],['Platinum',1100],['Diamond',1200],['Master',1300]];
 // Season rewards go by tier reached, not by leaderboard place (REDESIGN-PLAN.md section 8). Handed out when the season ends.
 export const SEASON_REWARDS=[{tier:'Gold',reward:'season emote'},{tier:'Master',reward:'Master badge'}];
