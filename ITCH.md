@@ -21,6 +21,7 @@ inside a small launcher (`itch/index.html`), so it never needs a new upload afte
 3. Embed options: **Embed in page**, viewport **960 × 720**, **Mobile friendly** on (orientation **Portrait**),
    **Fullscreen button** on, Automatically start off, Scrollbars off.
 4. Cover: `itch/cover-630x500.png` (1260 × 1000, same shape as 630 × 500). Screenshots: `itch/screenshot-1…5.png`.
+   These show the December 2026 look (mint, fox logo), so upload them only after that look is live on lexivanto.com.
 5. Save as **Draft**, open the page, play a bot game and the daily word, check Me, then set Visibility to **Public**.
    itch.io lists a page in New releases only once, so publish when it is ready.
 
@@ -34,8 +35,8 @@ inside a small launcher (`itch/index.html`), so it never needs a new upload afte
 
 > **Lexivanto turns the five-letter word puzzle into a game for two.**
 >
-> Guess the hidden five-letter word. After each guess, every letter shows a clue: a tick for the right place, a circle
-> for a letter that is in the word somewhere else, and a dark tile for a letter that is not in it. The clues use shapes
+> Guess the hidden five-letter word. After each guess, every letter shows a clue: a check mark for the right place, a
+> two-way arrow for a letter that is in the word somewhere else, and a striped tile with a cross for a letter that is not in it. The clues use shapes
 > as well as colors, so they work for color-blind players.
 >
 > **Ways to play**
