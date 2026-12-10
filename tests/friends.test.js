@@ -167,3 +167,17 @@ test('inbox keeps declined and missed invitations, marks them seen, and tells th
  assert.equal((await e.call('a','cancel-challenge',{tag:b.tag})).ok,true);assert.equal((await e.call('b')).challenges.length,0);assert.equal((await e.call('a')).sent.length,0);
  const stats=Object.fromEntries(e.sql.prepare('SELECT metric,value FROM daily_stats').all().map(r=>[r.metric,r.value]));assert.equal(stats.invitations_sent,1);assert.equal(stats.invitations_declined,1);assert.equal(stats.friend_requests_sent,1);assert.equal(stats.friend_requests_accepted,1);
  e.sql.close();});
+test('quick messages: friends only, fixed phrases, rate limited, private, gone after remove',async()=>{const e=await setup(),a=await e.call('a'),b=await e.call('b'),c=await e.call('c');
+ assert.equal((await e.call('a','message',{tag:b.tag,phrase:'gg'})).status,403);
+ await e.call('a','request',{tag:b.tag});await e.call('b','accept',{tag:a.tag});
+ assert.equal((await e.call('a','message',{tag:b.tag,phrase:'hello there'})).status,400);
+ assert.equal((await e.call('a','message',{tag:b.tag,phrase:'__proto__'})).status,400);
+ assert.equal((await e.call('a','message',{tag:b.tag,phrase:'gg'})).ok,true);
+ assert.equal((await e.call('a','message',{tag:b.tag,phrase:'rematch'})).status,429);
+ const inbox=await e.call('b');assert.equal(inbox.messages.length,1);assert.equal(inbox.messages[0].text,'Good game!');assert.equal(inbox.messages[0].tag,a.tag);assert.equal(inbox.messages[0].seen,false);
+ assert.deepEqual((await e.call('a')).messages,[]);assert.deepEqual((await e.call('c')).messages,[]);
+ assert.equal((await e.call('c','message',{tag:b.tag,phrase:'gg'})).status,403);
+ await e.call('b','messages-seen',{});assert.equal((await e.call('b')).messages[0].seen,true);
+ e.sql.prepare('INSERT INTO friend_messages VALUES (?,?,?,?,?,0)').run('old','a','b','later',Date.now()-31*864e5);assert.equal((await e.call('b')).messages.length,1);
+ await e.call('b','remove',{tag:a.tag});assert.equal(e.sql.prepare("SELECT COUNT(*) n FROM friend_messages WHERE id!='old'").get().n,0);e.sql.close();});
+test('friends still load when the messages table is missing; messages stay hidden',async()=>{const e=await setup();e.sql.exec('DROP TABLE friend_messages');const a=await e.call('a');assert.equal(a.messages,null);assert.ok(a.tag);e.sql.close();});

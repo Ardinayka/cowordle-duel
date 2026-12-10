@@ -848,7 +848,7 @@ body.playing #back-button{min-width:48px}
 }
 /* Direction C panels: every bordered panel stands on the table with the same hard shadow. Display-font numbers use
    the font's own spacing (its fixed-width digits put a gap inside "11"); only ticking clocks keep fixed-width digits. */
-.friend-row,.inbox-section,.account-panel,.profile-tag-section,.feedback-settings,.username-form,.turns-list button,.stats-section,.result-rating{box-shadow:var(--shadow-2)}
+.friend-row,#friends-dialog:not([data-view=inbox]) .inbox-section,.account-panel,.profile-tag-section,.feedback-settings,.username-form,.turns-list button,.stats-section,.result-rating{box-shadow:var(--shadow-2)}
 .stats-grid dd,.rating-line,.rating-delta,.week-tile{font-variant-numeric:normal}
 /* Inside the itch.io page: install and notifications do not work in an embedded frame, so Me hides them. */
 body.embedded #app-section{display:none}
@@ -1103,3 +1103,14 @@ body.playing #match-chip[data-kind]::before{width:12px;height:12px}
  .ranks-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;gap:32px}
 }
 .rank-hero button{white-space:normal}
+
+/* ---------- Inbox lists and quick messages ---------- */
+.inbox-group{display:grid;gap:8px;margin:0 0 20px}
+.inbox-group h3{display:flex;align-items:center;gap:8px;margin:0;font:400 1.125rem/1.2 var(--font-display);color:var(--ink)}
+.inbox-count{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border:2px solid var(--ink);border-radius:999px;background:var(--raised);font:800 .8125rem/1 var(--font-ui)}
+.inbox-empty{display:grid;justify-items:start;gap:12px;padding:18px;border:var(--bw) solid var(--ink);border-radius:var(--r-panel);background:var(--surface);box-shadow:var(--shadow-2);color:var(--ink)}
+.inbox-empty strong{font:400 1.25rem/1.2 var(--font-display)}
+.friend-row.message-new{border-width:3px;background:color-mix(in srgb,var(--pink) 35%,var(--surface))}
+.message-phrases{display:grid;gap:8px;margin:12px 0}
+.message-dialog h2{margin:0}
+#message-status{margin:0;color:var(--danger);font-weight:700}#message-status:empty{display:none}
