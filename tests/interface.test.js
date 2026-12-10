@@ -79,6 +79,7 @@ test('home heading says what the game is for guests and greets a signed-in playe
  h.run("signedAccount={name:'maya'};renderHomeHeading()");assert.equal(h.get('modes-heading').textContent,'Hi, maya');
  h.run('renderStreakChip(4,false)');assert.equal(h.get('streak-chip').hidden,false);assert.equal(h.get('streak-count').textContent,'4');assert.match(h.get('streak-chip')['aria-label'],/^4-day streak\. Open your streak\.$/);
  h.run('renderStreakChip(4,true)');assert.match(h.get('streak-chip')['aria-label'],/^4-day streak/);
+ assert.equal(h.get('streak-word').textContent,'days');h.run('renderStreakChip(1,false)');assert.equal(h.get('streak-word').textContent,'day','one day, not "1 days"');
  h.run('renderStreakChip(0,false)');assert.equal(h.get('streak-chip').hidden,true,'no streak, no chip');
 });
 // Normal search with nobody around: Milo (a labelled bot) fills the wait, the search keeps running, a real player wins.

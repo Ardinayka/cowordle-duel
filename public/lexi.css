@@ -475,7 +475,7 @@ body.match-introducing .matchup-player{animation:match-arrive .32s var(--ease-ou
 .bento .fact:empty{display:none}
 #way-friend .rate-chip,#way-solo .rate-chip{display:none}
 /* Daily hero */
-.daily-hero{--ht:clamp(19px,6.2vw,30px);--hg:4px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"date board" "title board" "status board" "pips board" "rest board";column-gap:10px;row-gap:0;margin:6px 0 46px;padding:14px 14px 40px;transform:rotate(-1.2deg)}
+.daily-hero{--ht:clamp(19px,6.2vw,30px);--hg:4px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"date board" "title board" "status board" "pips board" "rest board";column-gap:10px;row-gap:0;margin:20px 0 46px;padding:14px 14px 40px;transform:rotate(-1.2deg)}
 .hero-date{grid-area:date;justify-self:start;padding:6px 9px 5px;border-radius:5px;background:var(--ink);color:var(--surface);font:800 .8125rem/1 var(--font-ui);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;transform:rotate(-2deg)}
 .hero-date:empty{display:none}
 .hero-title{grid-area:title;margin-top:6px;font:400 clamp(1.875rem,10.4vw,2.625rem)/1.2 var(--font-display);letter-spacing:-.02em;max-width:4.6em}
@@ -522,6 +522,7 @@ body.match-introducing .matchup-player{animation:match-arrive .32s var(--ease-ou
 .one i{left:0;top:0}
 .one i{background:var(--raised);font:800 21px/1 var(--font-ui);transform:rotate(7deg);box-shadow:none}
 #way-normal .way-text,#way-friend .way-text{padding-right:8px}
+#way-friend .way-text strong{padding-right:26px}
 
 /* Phase 4: daily word, coaching, reactions, stats */
 /* The daily word is played alone: no players row, and the header already says which guess this is. */
@@ -724,10 +725,43 @@ body.playing #back-button{min-width:48px}
   #way-normal{padding-top:22px}
   #way-solo{min-height:0;padding-block:12px}
 }
+/* Play fits the phone screen without scrolling (owner, December 2026). The Daily card takes the height the boxes
+   leave and its board preview scales with that height (cqh of .hero-wrap). Only very large text and a long
+   Your games list make the page taller. */
+@media(max-width:599px){
+  #menu:has(>#step-modes:not([hidden])){padding:6px 16px 14px}
+  #step-modes:not([hidden]){display:flex;flex-direction:column;min-height:calc(100dvh - var(--top-h) - var(--safe-t) - var(--tab-h) - var(--safe-b) - 20px)}
+  .hero-wrap{flex:1 1 0;min-height:0;display:flex;flex-direction:column;container:hero/size;margin-bottom:34px}
+  #turns-home{margin-top:20px}
+  #step-modes:has(#turns-home:not([hidden])) .hero-wrap{min-height:190px}
+  .hero-wrap .daily-hero{flex:1;min-height:0;margin:16px 0 0;--ht:clamp(11px,min(6.2cqw,(100cqh - 84px) / 6.56),30px)}
+  .hero-wrap .hero-board{margin-top:26px}
+  .hero-wrap .hero-num{top:-14px;right:-6px;min-width:2.875em;height:2.875em;font-size:.9375rem}
+}
+@media(max-width:599px) and (max-height:620px){
+  .bento{gap:8px}
+  #way-competitive{padding-block:16px 6px;min-height:64px}
+  #way-normal .rate-chip{display:none}
+  #way-normal{padding-top:20px}
+  #way-normal,#way-friend{padding-bottom:10px}
+  #way-solo{padding-block:8px}
+}
+@media(max-width:599px) and (max-height:580px){#way-solo .fact{display:none}#way-solo{min-height:52px;align-content:center}}
+@container hero (max-height:296px){.hero-pips{display:none}}
+@container hero (max-height:181px){
+  .hero-wrap .daily-hero{margin:17px 0 0;padding-top:10px;--ht:clamp(11px,min(6.2cqw,(100cqh - 77px) / 6.56),30px)}
+  .hero-date{display:none}
+  .hero-wrap .hero-board{margin-top:20px}
+  .hero-title{max-width:none;margin-top:4px;font-size:1.5rem;white-space:nowrap}
+  .hero-status{margin-top:4px;font-size:.9375rem}
+}
 /* Very large text on a narrow phone (about 200% at 390 px or less): the boxes stack in one column and the board
    preview moves under the Daily title, so titles keep their full width. em follows the reader's text size. */
 #step-modes{container-type:inline-size}
 @container (max-width:17em){
+  .hero-wrap{flex:none;container-type:normal;margin-bottom:46px}
+  .hero-wrap .daily-hero{margin-bottom:0}
+  .hero-wrap .daily-hero{flex:none;--ht:clamp(16px,6.2vw,26px)}
   .bento{grid-template-columns:minmax(0,1fr);grid-template-areas:"comp" "normal" "friend" "solo"}
   #way-competitive{padding:calc(var(--a) * 1.5 + 14px) 14px 14px;min-height:0;--a:44px}
   #way-competitive .vs{--a:44px;top:8px}
@@ -786,6 +820,8 @@ body.guest .profile-tag-section,body.guest #notify-invites-row{display:none}
 #install-note:empty,#notify-status:empty,#vibration-note:empty{display:none}
 .me-links{display:flex;flex-wrap:wrap;gap:0 4px;margin:0 0 12px}
 .me-links a,.me-links button{display:inline-flex;align-items:center;min-height:48px;min-width:48px;padding:0 10px;border:0;background:transparent;color:var(--link);font:600 .9375rem var(--font-ui)}
+.me-links button{box-shadow:none;text-decoration:underline;text-underline-offset:auto}
+.me-links button:active:not(:disabled){transform:none}
 .me-links button:hover:not(:disabled){background:transparent;text-decoration:underline}
 
 /* Friends' Daily week (November 2026) */
@@ -889,3 +925,16 @@ body.mixed-clues #board .tile.absent{background:var(--raised);border:4px solid v
 @media(max-height:640px){.streak-stack{width:96px;margin-bottom:16px;font-size:2.5rem}#streak-title{margin-bottom:12px}.streak-days{margin-bottom:14px}}
 @media(max-height:450px){.streak-stack{width:64px;margin-bottom:12px;font-size:1.75rem;box-shadow:3px 3px 0 -1px var(--raised),3px 3px 0 1.5px var(--ink),6px 6px 0 -1px var(--raised),6px 6px 0 1.5px var(--ink)}#streak-title{margin-bottom:8px}.streak-days{margin-bottom:10px}}
 @media(prefers-reduced-motion:reduce){.streak-dialog[open] .streak-stack{animation:none}}
+
+/* Game: an error message takes the place of the status line under the keyboard, so the board and keys never move.
+   The row keeps room for two lines. */
+body.playing .arena{position:relative}
+body.playing .bottom-actions{min-height:2.6em}
+body.playing #game-error{position:absolute;left:12px;right:12px;bottom:max(8px,var(--safe-b));display:flex;align-items:flex-end;justify-content:center;min-height:2.6em;font-size:.8125rem;line-height:1.25;pointer-events:none}
+body.playing .arena:has(#game-error:not(:empty)) #connection{visibility:hidden}
+/* Game top bar: the match label replaces the logo button on the left and matches the 48 px Back button. */
+body.playing .brand{display:none}
+body.playing #match-chip{transform:rotate(-1deg);min-height:48px;padding:0 16px;gap:10px;border-radius:8px;font-size:1rem}
+body.playing #match-chip[data-kind]::before{width:12px;height:12px}
+/* Short landscape screens hide the status row, so the error covers the guess counter above the board instead. */
+@media(max-height:450px){body.playing #game-error{top:2px;bottom:auto;align-items:center;min-height:1.6em;background:var(--bg)}}
