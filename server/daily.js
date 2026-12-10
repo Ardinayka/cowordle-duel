@@ -43,7 +43,7 @@ export function nextProgress(p,day,solved,tries){
 export function currentStreak(p,today){if(!p?.last_day)return 0;const missed=dayIndex(today)-dayIndex(p.last_day)-1;return missed<=p.freezes?p.streak:0;}
 // Streak (December 2026): a day with any finished game counts, not only the Daily. Days come from play_days (every
 // kind of game, reported with the player's local date) and from finished Dailies, and the streak is worked out on
-// each read, so backfilled and moved days count at once. `days` is the last 7 days for the streak screen.
+// each read, so backfilled and moved days count at once. `days` is this week, Monday to Sunday, for the streak screen (days after today are 'future').
 export async function streakFor(storage,player,today){
  const rows=(await storage.prepare('SELECT day FROM play_days WHERE player=? AND day<=? UNION SELECT day FROM daily_results WHERE player=? AND finished=1 AND day<=? ORDER BY day').bind(player,today,player,today).all()).results||[];
  let s=null;for(const r of rows)s=nextStreak(s,r.day);
@@ -51,7 +51,7 @@ export async function streakFor(storage,player,today){
  // Days missed since the last game that a freeze will cover while the streak is still alive.
  if(streak)for(let d=addDays(s.last_day,1);d<today;d=addDays(d,1))covered.add(d);
  return {streak,best:s?.best||0,freezes:s?.freezes||0,freezeIn:freezeIn(s,today),playedToday:played.has(today),
-  days:Array.from({length:7},(_,i)=>{const day=addDays(today,i-6);return {day,state:played.has(day)?'played':covered.has(day)?'frozen':day===today?'today':'missed'};})};
+  days:Array.from({length:7},(_,i)=>{const day=addDays(weekStart(today),i);return {day,state:day>today?'future':played.has(day)?'played':covered.has(day)?'frozen':day===today?'today':'missed'};})};
 }
 
 async function wordFor(storage,day){

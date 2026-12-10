@@ -195,13 +195,15 @@ test('any finished game keeps the streak: other games and Dailies make one strea
  e.sql.prepare('INSERT INTO daily_results (day,player,guesses,solved,tries,finished,updated) VALUES (?,?,?,?,?,1,?)').run(day(-3),'g:p','[]',1,4,Date.now());
  for(const d of [-2,-1])e.sql.prepare('INSERT INTO play_days (player,day,created) VALUES (?,?,1)').run('g:p',day(d));
  const r=await played(0);assert.equal(r.http,200);assert.equal(r.streak,4);assert.equal(r.playedToday,true);assert.equal(r.dailyDone,false);
- assert.deepEqual(r.days.map(x=>x.state),['missed','missed','missed','played','played','played','played']);assert.equal(r.days.at(-1).day,day());
+ // The row is this week, Monday to Sunday: played days, missed days, then days still to come.
+ const monday=day(-((new Date(day()+'T00:00:00Z').getUTCDay()+6)%7)),want=Array.from({length:7},(_,i)=>{const d=new Date(Date.parse(monday+'T00:00:00Z')+i*864e5).toISOString().slice(0,10);return d>day()?'future':d>=day(-3)?'played':'missed';});
+ assert.deepEqual(r.days.map(x=>x.state),want);assert.equal(r.days[0].day,monday);assert.equal(new Date(r.days[0].day+'T00:00:00Z').getUTCDay(),1);
  assert.equal((await played(0)).streak,4,'a second game the same day changes nothing');
  assert.equal(e.sql.prepare('SELECT COUNT(*) AS n FROM play_days WHERE player=?').get('g:p').n,3);
  // The Daily's own stats (played, solved) still only count Dailies.
  const stats=await call(e,{device:'g:p',path:'/api/daily/stats',query:'?day='+day()});assert.equal(stats.daily.streak,4);
  // Reading the streak screen does not count as playing.
- const fresh=await call(e,{device:'g:new',path:'/api/daily/streak',query:'?day='+day()});assert.equal(fresh.streak,0);assert.equal(fresh.playedToday,false);assert.equal(fresh.days.at(-1).state,'today');
+ const fresh=await call(e,{device:'g:new',path:'/api/daily/streak',query:'?day='+day()});assert.equal(fresh.streak,0);assert.equal(fresh.playedToday,false);assert.equal(fresh.days.find(x=>x.day===day()).state,'today');
  assert.equal(e.sql.prepare('SELECT COUNT(*) AS n FROM play_days WHERE player=?').get('g:new').n,0);
  // Bad requests: a date far from today, wrong method, no body.
  assert.equal((await played(-5)).error,'invalid_day');
@@ -219,7 +221,7 @@ test('a missed day covered by a freeze shows as covered, and guest play days mov
  for(let d=-9;d<=-3;d++)e.sql.prepare('INSERT INTO play_days (player,day,created) VALUES (?,?,1)').run('g:phone',day(d));
  e.sql.prepare('INSERT INTO play_days (player,day,created) VALUES (?,?,1)').run('g:phone',day(-1));
  const guest=await call(e,{device:'g:phone',path:'/api/daily/streak',query:'?day='+day()});
- assert.equal(guest.streak,8);assert.deepEqual(guest.days.map(x=>x.state),['played','played','played','played','frozen','played','today']);
+ assert.equal(guest.streak,8);const expect=['played','played','played','played','frozen','played','today'];for(const x of guest.days){const off=Math.round((Date.parse(x.day)-Date.parse(day()))/864e5);assert.equal(x.state,off>0?'future':expect[off+6],x.day);}
  // The account played today on another device; signing in on the phone joins both into one streak.
  e.sql.prepare('INSERT INTO play_days (player,day,created) VALUES (?,?,1)').run('u1',day(0));
  e.sql.prepare('INSERT INTO play_days (player,day,created) VALUES (?,?,1)').run('u1',day(-1));
