@@ -53,9 +53,12 @@ test('signing in keeps the guest streak, pays XP and shows friends\' results aft
 test('emotes are preset, rate-limited and per match',()=>{
  const g=makeRoom({mode:'duel'},'A','a','crane',0);g.players[1]={name:'B',auth:'b',ready:true};
  emote(g,0,'nice',1000);assert.deepEqual(view(g,1).emotes[0],{id:'nice',at:1000});
- assert.throws(()=>emote(g,0,'wow',2000),/too_fast/);assert.throws(()=>emote(g,0,'rude words',9000),/invalid_emote/);
- for(let i=1;i<=30;i++)emote(g,1,'gg',i*4000);assert.throws(()=>emote(g,1,'gg',200000),/too_many_emotes/);
- g.match++;assert.equal(view(g,0).emotes[0],null,'a new match starts clean');
+ assert.throws(()=>emote(g,0,'wow',1500),/too_fast/,'no double taps');
+ emote(g,0,'wow',3000);assert.throws(()=>emote(g,0,'gg',9000),/too_fast/,'a third within 10 s is refused');
+ emote(g,0,'gg',11001);assert.deepEqual(view(g,1).emotes[0],{id:'gg',at:11001});
+ assert.throws(()=>emote(g,0,'rude words',30000),/invalid_emote/);
+ for(let i=1;i<=30;i++)emote(g,1,'gg',i*6000);assert.throws(()=>emote(g,1,'gg',400000),/too_many_emotes/);
+ g.match++;assert.equal(view(g,0).emotes[0],null,'a new match starts clean');emote(g,0,'hello',400000);
 });
 
 test('a guest cannot start today\'s word again in a new tab or after relaunching: the device key decides',async t=>{
