@@ -747,6 +747,8 @@ body.playing #back-button{min-width:48px}
   #way-solo{padding-block:8px}
 }
 @media(max-width:599px) and (max-height:580px){#way-solo .fact{display:none}#way-solo{min-height:52px;align-content:center}}
+/* Wider screens: Play fits a 1366 x 768 laptop without scrolling too. */
+@media(min-width:600px){#menu:has(>#step-modes:not([hidden])){padding-top:20px;padding-bottom:6px}}
 @container hero (max-height:296px){.hero-pips{display:none}}
 @container hero (max-height:181px){
   .hero-wrap .daily-hero{margin:17px 0 0;padding-top:10px;--ht:clamp(11px,min(6.2cqw,(100cqh - 77px) / 6.56),30px)}
