@@ -99,6 +99,6 @@ export async function leaderboardRoute(request,storage,account){
   list.sort((a,b)=>(b.placed-a.placed)||(a.placed?(b.rating-a.rating)||(b.wins-a.wins)||((a.updated||0)-(b.updated||0)):b.rated_games-a.rated_games));
   let place=0;friends=list.map(x=>({username:x.username,avatar:x.avatar,colour:x.colour,badge:x.badge,you:x.user_id===me,...(x.user_id===me?{}:{tag:x.tag}),rated_games:x.rated_games,placement:{played:Math.min(x.rated_games,PLACEMENTS),of:PLACEMENTS},...(x.placed?{rank:++place,rating:x.rating,tier:x.tier||tierFor(x.rating),wins:x.wins,draws:x.draws,losses:x.losses}:{})}));}
  const season=await currentSeason(storage);
- return json({season:season?.name||'Preseason',seasonStarts:season?.starts||null,seasonEnds:season?.ends||null,now:Date.now(),rewards:SEASON_REWARDS,placementGames:PLACEMENTS,buffer:25,tiers:TIERS.map(([name,floor])=>({name,floor})),ranked:ranked?.n||0,
+ return json({season:season?.name||'Preseason',seasonStarts:season?.starts||null,seasonEnds:season?.ends||null,now:Date.now(),rewards:SEASON_REWARDS,placementGames:PLACEMENTS,unlockGames:UNLOCK_NORMAL_GAMES,buffer:25,tiers:TIERS.map(([name,floor])=>({name,floor})),ranked:ranked?.n||0,
   rows:(rows.results||rows||[]).map(({user_id,...r},i)=>({...r,tier:r.tier||tierFor(r.rating),rank:i+1,...(user_id===me&&me?{you:true}:{})})),mine,friends});
 }
