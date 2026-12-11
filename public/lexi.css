@@ -86,7 +86,7 @@ details[open]>summary::after{transform:rotate(-90deg)}
 details>:not(summary){margin-inline:16px}
 details>:last-child{margin-bottom:16px}
 [role=switch]{min-width:64px}
-[role=switch][aria-checked=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+[role=switch][aria-checked=true],[role=switch][aria-checked=true]:hover:not(:disabled){background:var(--ink);color:var(--surface);border-color:var(--ink)}
 
 /* ---------- Top bar ---------- */
 /* Direction C: the fox head and the wordmark sit on the mint table (no bar, no blur). The fox head is the small
