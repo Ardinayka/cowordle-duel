@@ -86,4 +86,6 @@ if (source && mirror) {
 // A tap outside any open pop-up does what Escape does: asks the pop-up to cancel, and closes it unless the pop-up says no.
 {const outside=e=>{const d=e.target;if(!d||d.tagName!=='DIALOG'||!d.open)return false;const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;};let down=null;
 globalThis.document?.addEventListener?.('pointerdown',e=>{down=outside(e)?e.target:null;});
-globalThis.document?.addEventListener?.('click',e=>{const d=e.target;if(down!==d||!outside(e))return;down=null;if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close();});}
+// The click listener sits on each pop-up itself: iPhone Safari does not send taps on plain areas to a listener on the document.
+const tap=e=>{const d=e.currentTarget;if(e.target!==d||down!==d||!outside(e))return;down=null;if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close();};
+for(const d of globalThis.document?.querySelectorAll?.('dialog')||[])d.addEventListener?.('click',tap);}
