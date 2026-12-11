@@ -83,3 +83,7 @@ if (source && mirror) {
   new MutationObserver(copy).observe(source, { attributes: true, childList: true, characterData: true, subtree: true });
   copy();
 }
+// A tap outside any open pop-up does what Escape does: asks the pop-up to cancel, and closes it unless the pop-up says no.
+{const outside=e=>{const d=e.target;if(!d||d.tagName!=='DIALOG'||!d.open)return false;const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;};let down=null;
+globalThis.document?.addEventListener?.('pointerdown',e=>{down=outside(e)?e.target:null;});
+globalThis.document?.addEventListener?.('click',e=>{const d=e.target;if(down!==d||!outside(e))return;down=null;if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close();});}
