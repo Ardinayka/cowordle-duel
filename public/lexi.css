@@ -1134,3 +1134,7 @@ body.playing #match-chip[data-kind]::before{width:12px;height:12px}
 /* Search screen: Cancel and Invite a friend share one row when there is room, so the invite is visible without scrolling. */
 .search-actions{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));gap:8px}
 .search-actions button{min-height:48px;margin:0}
+/* Friends list (December 2026): an accepted friend is one tappable row that opens a card with the actions. */
+button.friend-row.friend-open{width:100%;min-height:64px;text-align:left;font:inherit;color:inherit}
+button.friend-open::after{content:"";flex:none;width:18px;height:18px;background:currentColor;-webkit-mask:var(--i-chev) center/contain no-repeat;mask:var(--i-chev) center/contain no-repeat}
+#friend-card-detail{margin:4px 0 0;color:var(--muted)}
