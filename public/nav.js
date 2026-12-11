@@ -9,7 +9,9 @@ function setCurrent(id) {
   const inbox = $('friends-dialog')?.dataset.view === 'inbox';
   if (title) title.textContent = inbox ? 'Inbox' : 'Friends';
   const guestLine = $('friends-guest')?.querySelector?.('p');
-  if (guestLine) guestLine.textContent = inbox ? 'Sign in to get invitations.' : 'Sign in to add friends.';
+  if (guestLine) guestLine.textContent = inbox ? 'Invite a friend' : 'Sign in to add friends.';
+  $('friends-guest')?.classList?.toggle('inbox-empty', inbox);
+  if ($('friends-sign-in')) $('friends-sign-in').textContent = inbox ? 'Sign in to get your link' : 'Sign in';
   for (const tab of tabs) {
     const el = $(tab);
     if (!el) continue;
