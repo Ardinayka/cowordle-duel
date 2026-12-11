@@ -44,7 +44,7 @@ function countdown(until,now){const s=Math.max(0,Math.ceil((until-now)/1000)),h=
 let cooldownTimer=null;
 export function renderHero(box,data,{onSignIn,onPlay}){
  clearInterval(cooldownTimer);box.replaceChildren();const me=data.mine;box.className='rank-hero';
- if(!me){box.classList.add('guest');box.append(el('p','rank-kicker','Your rank'),el('p','rank-title','Get a rating'),el('p','rank-line','Sign in, play '+plural(data.unlockGames||3,'Normal game')+', then '+(data.placementGames||5)+' Competitive matches.'));const b=el('button','primary full','Sign in');b.type='button';b.onclick=onSignIn;box.append(b);return;}
+ if(!me){box.classList.add('guest');box.append(el('p','rank-kicker','Your rank'),el('p','rank-title','Get a rating'),el('p','rank-line','Sign in, then play '+(data.placementGames||5)+' Competitive matches.'));const b=el('button','primary full','Sign in');b.type='button';b.onclick=onSignIn;box.append(b);return;}
  const placed=me.rated_games>=me.placement.of;
  const top=el('div','rank-top');
  if(placed){
