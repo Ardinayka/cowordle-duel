@@ -1138,3 +1138,33 @@ body.playing #match-chip[data-kind]::before{width:12px;height:12px}
 button.friend-row.friend-open{width:100%;min-height:64px;text-align:left;font:inherit;color:inherit}
 button.friend-open::after{content:"";flex:none;width:18px;height:18px;background:currentColor;-webkit-mask:var(--i-chev) center/contain no-repeat;mask:var(--i-chev) center/contain no-repeat}
 #friend-card-detail{margin:4px 0 0;color:var(--muted)}
+/* PC landscape Play (December 2026, owner approved): on a wide, tall-enough window the Daily card sits on the left and the four ways to play on the right. Phones, tablets in portrait and short windows keep the stacked layout. */
+@media(min-width:64em) and (min-height:33.75em){
+  #menu:has(>#step-modes:not([hidden])){max-width:min(94rem,calc((100dvh - var(--top-h)) * 1.9));padding:16px 40px}
+  #step-modes:not([hidden]){position:relative;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-areas:"welcome welcome" "hero bento";grid-template-rows:auto minmax(0,1fr);column-gap:clamp(28px,3.4vw,56px);min-height:min(calc(100dvh - var(--top-h) - 32px),54rem);margin-top:clamp(0px,calc((100dvh - var(--top-h) - 54rem - 32px) * .4),160px)}
+  #welcome{grid-area:welcome}
+  #step-modes #turns-home{position:absolute;top:100%;left:0;right:0;margin-top:20px;padding-bottom:24px}
+  .hero-wrap{grid-area:hero;display:flex;flex-direction:column;min-height:0;container:hero/size;margin:0 0 30px}
+  .hero-wrap .daily-hero{flex:1;min-height:0;margin:18px 0 0;align-content:stretch;grid-template-rows:auto auto auto auto minmax(0,1fr);padding:clamp(22px,4.4cqw,36px) clamp(24px,4.6cqw,38px) 44px;column-gap:16px;--hg:clamp(5px,1cqw,8px);--ht:clamp(20px,min(9.9cqw,(100cqh - 150px) / 6.7),84px)}
+  .hero-title{font-size:clamp(2.625rem,9.4cqw,4.75rem);line-height:1.08}
+  .hero-status{margin-top:clamp(12px,2.4cqw,20px);font-size:clamp(1.0625rem,3.1cqw,1.5rem)}
+  .hero-pips{margin-top:clamp(10px,2cqw,16px);gap:clamp(6px,1.1cqw,9px)}
+  .hero-pips i{width:clamp(13px,2.5cqw,18px);height:clamp(13px,2.5cqw,18px)}
+  .hero-wrap .hero-board{align-self:center;margin:0 -2px 0 0}
+  .hero-wrap .hero-num{top:-20px;right:-12px;font-size:clamp(1.125rem,3cqw,1.375rem)}
+  .hero-go{min-height:clamp(60px,11cqw,76px);padding:0 clamp(26px,5cqw,38px);font-size:clamp(1.3125rem,4.2cqw,1.75rem)}
+  .bento{grid-area:bento;container-type:inline-size;margin:18px 0 30px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"comp comp" "normal friend" "solo solo";grid-template-rows:1.45fr 1fr minmax(76px,.72fr);grid-auto-rows:auto;gap:clamp(14px,3.4cqw,22px) clamp(12px,3cqw,20px)}
+  .bento .way-text strong{font-size:clamp(1.25rem,5cqw,2rem)}
+  .bento .way-meta{font-size:clamp(.875rem,3cqw,1.125rem)}
+  #way-normal,#way-friend,#way-solo{padding:clamp(16px,4.2cqw,26px)}
+  #way-normal{padding-top:clamp(22px,5cqw,30px)}
+  #way-competitive{--a:clamp(56px,17cqw,104px);align-content:end;padding:clamp(18px,4.4cqw,28px)}
+  #way-competitive .vs{--a:inherit;left:auto;right:calc(var(--a) * 2.2 + clamp(14px,4cqw,30px));top:calc(50% - var(--a) * .62)}
+  #way-competitive .way-text{max-width:calc(100% - var(--a) * 2.3 - 16px)}
+  #way-competitive .way-text strong{font-size:clamp(1.375rem,6.2cqw,2.5rem)}
+}
+@media(min-width:64em) and (min-height:33.75em) and (hover:hover) and (prefers-reduced-motion:no-preference){
+  #step-modes .way-card{transition:translate .12s,box-shadow .12s}
+  #step-modes .way-card:hover:not(:disabled){translate:-3px -3px;box-shadow:9px 9px 0 var(--ink)}
+  #step-modes .way-card:active:not(:disabled){translate:0 0}
+}
