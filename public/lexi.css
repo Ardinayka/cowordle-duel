@@ -776,6 +776,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h1[tabindex="-1"]:focus-visible,
    becomes its arrow (it keeps its accessible name). em follows the reader's text size; rem did not here. */
 @container (max-width:14em){body.playing #back-button .back-word{display:none}}
 body.playing #back-button{min-width:48px}
+.give-up-icon{width:1.1em;height:1.1em;vertical-align:-.18em}
+/* Fallback for the query above (its em does not follow every text-size setting): app.js adds .compact when the bar overflows. */
+#back-button.compact .back-word{display:none}
 /* Short phones (the approved "mix", December 2026): sizes shrink only while targets stay at least 44-48 px, then the
    layout tightens (smaller board tiles, Competitive becomes a wide strip, Normal and Play a friend side by side).
    Only the very smallest screens scroll. */
@@ -1020,6 +1023,9 @@ body.playing #match-chip[data-kind]::before{width:12px;height:12px}
 #play-area.carded .board-card{container-type:inline-size;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;background:var(--surface);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);margin:0 6px 8px 0;overflow:hidden}
 #play-area.carded #board-scroll{flex:1 1 auto;min-height:0;border-radius:0;padding:8px 0 0;-webkit-mask:linear-gradient(transparent,#000 18px);mask:linear-gradient(transparent,#000 18px)}
 #play-area.carded{--cap:42px}
+/* Taller screens get bigger Duel tiles (owner, December 2026); earlier rounds still scroll inside the card. */
+@media(min-height:720px){#play-area.carded{--cap:50px}}
+@media(min-height:820px){#play-area.carded{--cap:56px}}
 @media(max-height:620px){#play-area.carded{--cap:32px}}
 @media(max-height:560px){#play-area.carded{--cap:30px}}
 #play-area.carded #board{--owner-w:0px;--t:min(var(--tile),var(--cap),calc((100cqw - 4 * var(--gap) - 76px) / 5));background:none;border:0;box-shadow:none;border-radius:0;padding:0 0 6px 34px}
@@ -1114,3 +1120,10 @@ body.playing #match-chip[data-kind]::before{width:12px;height:12px}
 .message-phrases{display:grid;gap:8px;margin:12px 0}
 .message-dialog h2{margin:0}
 #message-status{margin:0;color:var(--danger);font-weight:700}#message-status:empty{display:none}
+
+/* Shared Solo games (December 2026): Share switch and the "Have a code?" box under the Solo list. */
+.solo-share{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:16px}
+.solo-code-form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-top:8px}
+.solo-code-form label{font-weight:800}
+#solo-code{min-height:48px;font:800 1.125rem/1.2 var(--font-ui);letter-spacing:.06em;text-transform:uppercase}
+#solo-code-error:empty{display:none}

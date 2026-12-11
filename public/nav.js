@@ -52,7 +52,12 @@ for (const id of Object.keys(screens)) {
   });
 }
 
-$('tab-play')?.addEventListener('click', () => { closeScreens(); setCurrent('tab-play'); });
+// Tapping Play while already on Play returns to the Play menu (app.js listens for play-again).
+$('tab-play')?.addEventListener('click', () => {
+  const again = !document.body.classList.contains('screen-open');
+  closeScreens(); setCurrent('tab-play');
+  if (again) document.dispatchEvent(new CustomEvent('play-again'));
+});
 $('home-friends-open')?.addEventListener('click', () => { $('friends-dialog').dataset.view = 'friends'; setCurrent(currentTab()); }, true);
 $('tab-inbox')?.addEventListener('click', () => {
   $('friends-dialog').dataset.view = 'inbox';

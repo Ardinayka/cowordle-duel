@@ -14,6 +14,7 @@ import {recentDaily,pickWord} from './room-words.js';
 import solo4 from './answers-en-4.js';
 import solo6 from './answers-en-6.js';
 import solo7 from './answers-en-7.js';
+import {encodeShare,decodeShare,wordCount} from './solo-share.js';
 import {authRoute,getSession} from './auth.js';
 import {protect,maintain} from './protection.js';
 import {matchmaking} from './matchmaking.js';
@@ -67,7 +68,8 @@ let body={};if(request.method==='POST'){const raw=await request.text();if(raw.le
 if(!body||typeof body!=='object'||Array.isArray(body))return json({error:'invalid_request'},400);
   if(url.pathname==='/api/event'){if(request.method!=='POST')return json({error:'method'},405);if(body.event==='visit')await visit(storage,deviceKey||auth);else if(EVENT_METRICS.includes(body.event))await count(storage,body.event);else return json({error:'invalid_request'},400);return json({ok:true});}
 // Solo: a secret word of 4–7 letters, never a current Daily word and not one the player just had.
-if(url.pathname==='/api/solo/word'){if(request.method!=='POST')return json({error:'method'},405);const len=[4,5,6,7].includes(body.len)?body.len:5,pool={4:solo4,5:dictionaries.en.answers,6:solo6,7:solo7}[len],avoid=Array.isArray(body.avoid)?body.avoid.filter(w=>typeof w==='string').slice(0,40):[];const skip=[...await recentDaily(storage),...avoid],count=Math.min(12,Math.max(1,Number(body.count)||1)),words=[];while(words.length<count)words.push(pickWord(pool,[...skip,...words]));return json({len,word:words[0],words});}
+if(url.pathname==='/api/solo/word'){if(request.method!=='POST')return json({error:'method'},405);const len=[4,5,6,7].includes(body.len)?body.len:5,pool={4:solo4,5:dictionaries.en.answers,6:solo6,7:solo7}[len],avoid=Array.isArray(body.avoid)?body.avoid.filter(w=>typeof w==='string').slice(0,40):[];const skip=[...await recentDaily(storage),...avoid],count=Math.min(12,Math.max(1,Number(body.count)||1)),words=[];while(words.length<count)words.push(pickWord(pool,[...skip,...words]));const kind=['regular','custom','speed','chain'].includes(body.kind)?body.kind:null,code=kind&&words.length===wordCount(kind)?encodeShare(kind,{...(body.setup&&typeof body.setup==='object'?body.setup:{}),len},words.map(w=>pool.indexOf(w))):null;return json({len,word:words[0],words,...(code?{code}:{})});}
+if(url.pathname==='/api/solo/shared'){if(request.method!=='POST')return json({error:'method'},405);const shared=decodeShare(body.code);const pool=shared&&{4:solo4,5:dictionaries.en.answers,6:solo6,7:solo7}[shared.setup.len];const words=pool&&shared.indexes.map(i=>pool[i]);if(!words||words.some(w=>!w))return json({error:'That code does not work. Check it and try again.'},400);return json({kind:shared.kind,setup:shared.setup,words,code:encodeShare(shared.kind,shared.setup,shared.indexes)});}
 if(url.pathname==='/api/turns'){if(request.method!=='GET')return json({error:'method'},405);return await listTurns(storage,await getSession(request,storage));}
 if(url.pathname==='/api/turns/start'){if(request.method!=='POST')return json({error:'method'},405);return await startTurnsGame(storage,await getSession(request,storage),body,await (async()=>{const daily=await recentDaily(storage);return lang=>answer(lang,null,daily);})());}
 let verifiedTag=null,verifiedProfile=null;
