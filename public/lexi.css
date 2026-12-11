@@ -138,7 +138,7 @@ body.playing .tabbar{display:none}
 .mode-launch .mode-glyph{grid-area:glyph;width:56px;height:56px;padding:10px}
 .mode-launch .mode-badge{grid-area:badge;justify-self:start;max-width:100%;padding:4px 10px;border-radius:999px;font:700 .75rem/1.3 var(--font-ui);letter-spacing:.04em;color:var(--muted);border:1px solid var(--line-strong);white-space:normal}
 .mode-launch .mode-badge.online{color:var(--link);border-color:var(--link);background:var(--normal-soft)}
-.mode-launch>strong{grid-area:title;font-size:1.375rem!important;overflow-wrap:normal;word-break:normal;hyphens:none}
+.mode-launch>strong{grid-area:title;font-size:min(1.375rem,12.5vw)!important;overflow-wrap:normal;word-break:normal;hyphens:none}
 .mode-launch>span:not(.mode-badge){grid-area:text}
 .mode-launch .mode-activity{grid-area:activity;color:var(--faint);font-size:.875rem;font-weight:600}
 .mode-glyph{filter:brightness(.4) saturate(1.2)}
@@ -1121,9 +1121,11 @@ body.playing #match-chip[data-kind]::before{width:12px;height:12px}
 .message-dialog h2{margin:0}
 #message-status{margin:0;color:var(--danger);font-weight:700}#message-status:empty{display:none}
 
-/* Shared Solo games (December 2026): Share switch and the "Have a code?" box under the Solo list. */
-.solo-share{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:16px}
-.solo-code-form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-top:8px}
+/* Shared Solo games (December 2026): "Challenge a friend" and "Have a code?" above the Solo list. */
+.solo-share{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:8px;margin-bottom:12px}
+.solo-share button{min-height:48px}
+.solo-code-form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:16px}
+.solo-code-form[hidden]{display:none}
 .solo-code-form label{font-weight:800}
 #solo-code{min-height:48px;font:800 1.125rem/1.2 var(--font-ui);letter-spacing:.06em;text-transform:uppercase}
 #solo-code-error:empty{display:none}
