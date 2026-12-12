@@ -162,3 +162,7 @@ Tiles 5 px, controls 10 px, panels 16 px, sheets 22 px. Tags are small ink recta
 
 - Keyboard (December 2026): a key that carries a clue colour keeps it while pressed or hovered; pressing dims it slightly instead. On touch screens a tapped key keeps no leftover hover colour. Before this a blue key turned grey under the finger and looked like a clue changing.
 - **Pop-ups (December 2026, owner):** a tap or click outside any pop-up does what Escape does — it closes the pop-up, or on the result screen shows the board. A press that starts inside and ends outside does not close it. Friends, Ranks and Me are screens, not pop-ups, and are not affected.
+- **Sharing (December 2026, owner):** every share button opens the phone's share sheet when there is one and otherwise copies the link; if the share sheet refuses, it copies. The friend-game invite button reads "Send invite link" with a share sheet and "Copy invite link" without. Shared links carry their own chat preview: a game invite reads "Join my game on Lexivanto", a friend link "Add me on Lexivanto", a Solo challenge "Can you solve my Lexivanto puzzle?".
+- **Friend link opened by a guest:** the sheet is titled "Your friend invited you" with Play now first and "Sign in to add friend" second. The request waits and is offered again after sign-in.
+- **First-visit banner:** not shown on short phones (under about 656 px tall), where it squeezed the Daily card. Help's licence links have a 48 px tap area.
+

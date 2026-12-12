@@ -62,3 +62,8 @@ test('room words never repeat a Daily word from yesterday, today or tomorrow',as
  const recent=await recentDaily(env.DB);assert.deepEqual(recent.sort(),['crane','pious','slate'],'only the three days around now');
  assert.ok(friend.length>100&&online.length>1000);for(let i=0;i<300;i++){assert.ok(!recent.includes(pickWord(friend,recent)));assert.ok(!recent.includes(pickWord(online,recent)));}assert.equal(pickWord(['a','b'],['a']),'b');
 });
+test('shared links carry their own chat preview and plain pages keep the default',async()=>{const e=testEnv(),get=async q=>await (await worker.fetch(new Request('https://game.test/'+q),e)).text();
+ const room=await get('?room=ABCDEF123456');assert.match(room,/og:title" content="Join my game on Lexivanto"/);assert.match(room,/og:url" content="https:\/\/lexivanto.com\/\?room=ABCDEF123456"/);
+ assert.match(await get('?friend=LEX-000000000001'),/og:title" content="Add me on Lexivanto"/);assert.match(await get('?solo=8wen4'),/og:title" content="Can you solve my Lexivanto puzzle\?"/);
+ const evil=await get('?room=%22%3E%3Cscript%3E');assert.doesNotMatch(evil,/content="[^"]*<script/);
+ assert.match(await get(''),/og:title" content="Lexivanto — Free word games for two/);});

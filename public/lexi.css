@@ -1168,3 +1168,7 @@ button.friend-open::after{content:"";flex:none;width:18px;height:18px;background
   #step-modes .way-card:hover:not(:disabled){translate:-3px -3px;box-shadow:9px 9px 0 var(--ink)}
   #step-modes .way-card:active:not(:disabled){translate:0 0}
 }
+
+/* First-visit banner: left out on short phones, where it squeezed the Daily card. The Play a friend box already says "Send a link". */
+@media(max-width:47.99em) and (max-height:41em){.welcome{display:none}}
+.help-links{margin:0}.help-links a{display:inline-flex;align-items:center;min-height:48px;min-width:48px}
