@@ -230,5 +230,5 @@ Keep these in mind for every later phase. Figures are rules of thumb, to be rech
 - Sign in with Apple next to Google (4.8).
 - Supporter pass sold through Apple in-app purchase (15% commission in the Small Business Program).
 - In-app account deletion, reporting and blocking (already built).
-- Never use "Wordle" or "Cowordle" in the name, keywords, screenshots or description; Apple removed lookalikes in 2022 and the New York Times enforces the name. Lexivanto's own name, clue shapes and two-player modes are the difference to stress. **Exception (owner, 12 December 2026):** one guide page, `two-player-wordle-alternative.html`, may compare Lexivanto to Wordle in plain descriptive words, with a line saying Wordle is a New York Times trademark and Lexivanto is not affiliated. The word stays out of the game name, the app, the home page, store listings and screenshots. The owner may remove the page before the store release.
+- Never use "Wordle" or "Cowordle" in the name, keywords, screenshots or description; Apple removed lookalikes in 2022 and the New York Times enforces the name. Lexivanto's own name, clue shapes and two-player modes are the difference to stress.
 - EU trader status: selling through either store publishes the operator's name, address and phone number. Confirm with an accountant how income is received and taxed before charging anything.

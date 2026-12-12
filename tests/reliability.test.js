@@ -113,7 +113,7 @@ test('public binary assets preserve bytes, support conditional caching, and keep
  const ico=await worker.fetch(new Request('https://game.test/favicon.ico'),e);assert.equal(ico.headers.get('content-type'),'image/x-icon');assert.deepEqual([...new Uint8Array(await ico.arrayBuffer()).slice(0,4)],[0,0,1,0]);
  assert.match(html,/href="\/favicon-fox\.png"/);assert.match(html,/href="\/apple-touch-icon-fox\.png"/);assert.equal((await worker.fetch(new Request('https://game.test/favicon-fox.png'),e)).headers.get('content-type'),'image/png');
  for(const path of ['/privacy.html','/contact.html'])assert.equal((await worker.fetch(new Request('https://game.test'+path),e)).status,200);
- const sitemap=await (await worker.fetch(new Request('https://game.test/sitemap.xml'),e)).text();assert.equal((sitemap.match(/<loc>/g)||[]).length,9);
+ const sitemap=await (await worker.fetch(new Request('https://game.test/sitemap.xml'),e)).text();assert.equal((sitemap.match(/<loc>/g)||[]).length,8);
  for(const loc of sitemap.match(/<loc>[^<]+/g)){const r=await worker.fetch(new Request(loc.slice(5).replace('https://lexivanto.com','https://game.test')),e);assert.equal(r.status,200,loc);assert.equal(r.headers.get('x-robots-tag'),'index, follow',loc);}
  const og=await worker.fetch(new Request('https://game.test/og-image.png'),e);assert.equal(og.headers.get('content-type'),'image/png');assert.deepEqual([...new Uint8Array(await og.arrayBuffer()).slice(1,4)],[80,78,71]);
 });
